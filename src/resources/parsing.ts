@@ -603,9 +603,16 @@ export namespace FormField {
           span: Array<unknown>;
 
           /**
+           * Set to 'glyph_advances' when supplied glyph advances positioned every character
+           * box. An absent marker leaves the positioning method unknown. Older outputs can
+           * omit it, and joined words can combine glyph-positioned and interpolated boxes.
+           */
+          char_geometry?: 'glyph_advances' | null;
+
+          /**
            * Per-character grounding within the word, present when `granular_bboxes` includes
-           * 'char' (Agentic Plus only). Each box is an even split of the word box across the
-           * word's characters.
+           * 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+           * otherwise they divide the word box evenly.
            */
           chars?: Array<Word.Char> | null;
         }
@@ -683,9 +690,16 @@ export namespace FormField {
           span: Array<unknown>;
 
           /**
+           * Set to 'glyph_advances' when supplied glyph advances positioned every character
+           * box. An absent marker leaves the positioning method unknown. Older outputs can
+           * omit it, and joined words can combine glyph-positioned and interpolated boxes.
+           */
+          char_geometry?: 'glyph_advances' | null;
+
+          /**
            * Per-character grounding within the word, present when `granular_bboxes` includes
-           * 'char' (Agentic Plus only). Each box is an even split of the word box across the
-           * word's characters.
+           * 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+           * otherwise they divide the word box evenly.
            */
           chars?: Array<Word.Char> | null;
         }
@@ -763,9 +777,16 @@ export namespace FormField {
           span: Array<unknown>;
 
           /**
+           * Set to 'glyph_advances' when supplied glyph advances positioned every character
+           * box. An absent marker leaves the positioning method unknown. Older outputs can
+           * omit it, and joined words can combine glyph-positioned and interpolated boxes.
+           */
+          char_geometry?: 'glyph_advances' | null;
+
+          /**
            * Per-character grounding within the word, present when `granular_bboxes` includes
-           * 'char' (Agentic Plus only). Each box is an even split of the word box across the
-           * word's characters.
+           * 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+           * otherwise they divide the word box evenly.
            */
           chars?: Array<Word.Char> | null;
         }
@@ -946,9 +967,16 @@ export namespace FormSection {
           span: Array<unknown>;
 
           /**
+           * Set to 'glyph_advances' when supplied glyph advances positioned every character
+           * box. An absent marker leaves the positioning method unknown. Older outputs can
+           * omit it, and joined words can combine glyph-positioned and interpolated boxes.
+           */
+          char_geometry?: 'glyph_advances' | null;
+
+          /**
            * Per-character grounding within the word, present when `granular_bboxes` includes
-           * 'char' (Agentic Plus only). Each box is an even split of the word box across the
-           * word's characters.
+           * 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+           * otherwise they divide the word box evenly.
            */
           chars?: Array<Word.Char> | null;
         }
@@ -1026,9 +1054,16 @@ export namespace FormSection {
           span: Array<unknown>;
 
           /**
+           * Set to 'glyph_advances' when supplied glyph advances positioned every character
+           * box. An absent marker leaves the positioning method unknown. Older outputs can
+           * omit it, and joined words can combine glyph-positioned and interpolated boxes.
+           */
+          char_geometry?: 'glyph_advances' | null;
+
+          /**
            * Per-character grounding within the word, present when `granular_bboxes` includes
-           * 'char' (Agentic Plus only). Each box is an even split of the word box across the
-           * word's characters.
+           * 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+           * otherwise they divide the word box evenly.
            */
           chars?: Array<Word.Char> | null;
         }
@@ -1192,9 +1227,16 @@ export namespace FormTable {
           span: Array<unknown>;
 
           /**
+           * Set to 'glyph_advances' when supplied glyph advances positioned every character
+           * box. An absent marker leaves the positioning method unknown. Older outputs can
+           * omit it, and joined words can combine glyph-positioned and interpolated boxes.
+           */
+          char_geometry?: 'glyph_advances' | null;
+
+          /**
            * Per-character grounding within the word, present when `granular_bboxes` includes
-           * 'char' (Agentic Plus only). Each box is an even split of the word box across the
-           * word's characters.
+           * 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+           * otherwise they divide the word box evenly.
            */
           chars?: Array<Word.Char> | null;
         }
@@ -1272,9 +1314,16 @@ export namespace FormTable {
           span: Array<unknown>;
 
           /**
+           * Set to 'glyph_advances' when supplied glyph advances positioned every character
+           * box. An absent marker leaves the positioning method unknown. Older outputs can
+           * omit it, and joined words can combine glyph-positioned and interpolated boxes.
+           */
+          char_geometry?: 'glyph_advances' | null;
+
+          /**
            * Per-character grounding within the word, present when `granular_bboxes` includes
-           * 'char' (Agentic Plus only). Each box is an even split of the word box across the
-           * word's characters.
+           * 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+           * otherwise they divide the word box evenly.
            */
           chars?: Array<Word.Char> | null;
         }
@@ -1352,9 +1401,16 @@ export namespace FormTable {
           span: Array<unknown>;
 
           /**
+           * Set to 'glyph_advances' when supplied glyph advances positioned every character
+           * box. An absent marker leaves the positioning method unknown. Older outputs can
+           * omit it, and joined words can combine glyph-positioned and interpolated boxes.
+           */
+          char_geometry?: 'glyph_advances' | null;
+
+          /**
            * Per-character grounding within the word, present when `granular_bboxes` includes
-           * 'char' (Agentic Plus only). Each box is an even split of the word box across the
-           * word's characters.
+           * 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+           * otherwise they divide the word box evenly.
            */
           chars?: Array<Word.Char> | null;
         }
@@ -1432,9 +1488,16 @@ export namespace FormTable {
           span: Array<unknown>;
 
           /**
+           * Set to 'glyph_advances' when supplied glyph advances positioned every character
+           * box. An absent marker leaves the positioning method unknown. Older outputs can
+           * omit it, and joined words can combine glyph-positioned and interpolated boxes.
+           */
+          char_geometry?: 'glyph_advances' | null;
+
+          /**
            * Per-character grounding within the word, present when `granular_bboxes` includes
-           * 'char' (Agentic Plus only). Each box is an even split of the word box across the
-           * word's characters.
+           * 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+           * otherwise they divide the word box evenly.
            */
           chars?: Array<Word.Char> | null;
         }
@@ -1578,9 +1641,16 @@ export namespace FormText {
           span: Array<unknown>;
 
           /**
+           * Set to 'glyph_advances' when supplied glyph advances positioned every character
+           * box. An absent marker leaves the positioning method unknown. Older outputs can
+           * omit it, and joined words can combine glyph-positioned and interpolated boxes.
+           */
+          char_geometry?: 'glyph_advances' | null;
+
+          /**
            * Per-character grounding within the word, present when `granular_bboxes` includes
-           * 'char' (Agentic Plus only). Each box is an even split of the word box across the
-           * word's characters.
+           * 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+           * otherwise they divide the word box evenly.
            */
           chars?: Array<Word.Char> | null;
         }
@@ -1658,9 +1728,16 @@ export namespace FormText {
           span: Array<unknown>;
 
           /**
+           * Set to 'glyph_advances' when supplied glyph advances positioned every character
+           * box. An absent marker leaves the positioning method unknown. Older outputs can
+           * omit it, and joined words can combine glyph-positioned and interpolated boxes.
+           */
+          char_geometry?: 'glyph_advances' | null;
+
+          /**
            * Per-character grounding within the word, present when `granular_bboxes` includes
-           * 'char' (Agentic Plus only). Each box is an even split of the word box across the
-           * word's characters.
+           * 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+           * otherwise they divide the word box evenly.
            */
           chars?: Array<Word.Char> | null;
         }
@@ -1738,9 +1815,16 @@ export namespace FormText {
           span: Array<unknown>;
 
           /**
+           * Set to 'glyph_advances' when supplied glyph advances positioned every character
+           * box. An absent marker leaves the positioning method unknown. Older outputs can
+           * omit it, and joined words can combine glyph-positioned and interpolated boxes.
+           */
+          char_geometry?: 'glyph_advances' | null;
+
+          /**
            * Per-character grounding within the word, present when `granular_bboxes` includes
-           * 'char' (Agentic Plus only). Each box is an even split of the word box across the
-           * word's characters.
+           * 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+           * otherwise they divide the word box evenly.
            */
           chars?: Array<Word.Char> | null;
         }
