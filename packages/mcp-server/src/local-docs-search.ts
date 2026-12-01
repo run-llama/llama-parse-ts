@@ -2808,14 +2808,14 @@ const EMBEDDED_METHODS: MethodEntry[] = [
     endpoint: '/api/v1/projects',
     httpMethod: 'get',
     summary: 'List Projects',
-    description: 'List projects or get one by name',
+    description: 'List projects or get one by name. Deprecated: use `GET /api/v2/projects`.',
     stainlessPath: '(resource) projects > (method) list',
     qualified: 'client.projects.list',
     params: ['organization_id?: string;', 'project_name?: string;'],
     response:
       '{ id: string; name: string; organization_id: string; created_at?: string; is_default?: boolean; updated_at?: string; }[]',
     markdown:
-      "## list\n\n`client.projects.list(organization_id?: string, project_name?: string): object[]`\n\n**get** `/api/v1/projects`\n\nList projects or get one by name\n\n### Parameters\n\n- `organization_id?: string`\n\n- `project_name?: string`\n\n### Returns\n\n- `{ id: string; name: string; organization_id: string; created_at?: string; is_default?: boolean; updated_at?: string; }[]`\n\n### Example\n\n```typescript\nimport LlamaCloud from '@llamaindex/llama-cloud';\n\nconst client = new LlamaCloud();\n\nconst projects = await client.projects.list();\n\nconsole.log(projects);\n```",
+      "## list\n\n`client.projects.list(organization_id?: string, project_name?: string): object[]`\n\n**get** `/api/v1/projects`\n\nList projects or get one by name. Deprecated: use `GET /api/v2/projects`.\n\n### Parameters\n\n- `organization_id?: string`\n\n- `project_name?: string`\n\n### Returns\n\n- `{ id: string; name: string; organization_id: string; created_at?: string; is_default?: boolean; updated_at?: string; }[]`\n\n### Example\n\n```typescript\nimport LlamaCloud from '@llamaindex/llama-cloud';\n\nconst client = new LlamaCloud();\n\nconst projects = await client.projects.list();\n\nconsole.log(projects);\n```",
     perLanguage: {
       python: {
         method: 'projects.list',
