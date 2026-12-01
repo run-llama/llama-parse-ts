@@ -57,7 +57,6 @@ describe('resource parsing', () => {
           detect_sub_tables_in_sheets: true,
           force_formula_computation_in_sheets: true,
           include_hidden_sheets: true,
-          max_rows_per_table: 50,
         },
       },
       output_options: {
@@ -77,6 +76,7 @@ describe('resource parsing', () => {
             output_tables_as_markdown: true,
           },
         },
+        max_rows_per_table: 50,
         save_output_pdf: true,
         spatial_text: {
           do_not_unroll_columns: true,
