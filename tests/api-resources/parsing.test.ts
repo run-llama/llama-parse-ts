@@ -57,6 +57,7 @@ describe('resource parsing', () => {
           detect_sub_tables_in_sheets: true,
           force_formula_computation_in_sheets: true,
           include_hidden_sheets: true,
+          max_rows_per_table: 50,
         },
       },
       output_options: {
