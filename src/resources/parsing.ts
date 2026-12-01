@@ -2925,12 +2925,31 @@ export namespace ParsingGetResponse {
       success: true;
 
       /**
+       * Quality concerns about page content outside any table (e.g.
+       * struck_text_not_marked, page_rows_not_in_output); absent when none were found
+       */
+      parse_concerns?: Array<StructuredResultPage.ParseConcern> | null;
+
+      /**
        * Extracted revisions and comments on the page
        */
       revisions?: Array<StructuredResultPage.Revision> | null;
     }
 
     export namespace StructuredResultPage {
+      export interface ParseConcern {
+        /**
+         * Human-readable details about the concern
+         */
+        details: string;
+
+        /**
+         * Type of parse concern (e.g. header_value_type_mismatch,
+         * inconsistent_row_cell_count)
+         */
+        type: string;
+      }
+
       /**
        * One extracted document revision linked to page content.
        */
