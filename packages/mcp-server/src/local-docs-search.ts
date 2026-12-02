@@ -6141,12 +6141,13 @@ const EMBEDDED_METHODS: MethodEntry[] = [
     endpoint: '/api/v1/indexes/{index_id}',
     httpMethod: 'delete',
     summary: 'Delete Index',
-    description: 'Delete an index.',
+    description:
+      'Delete an index.\n\nAlso deletes the data the index exported to its destination store. Answers 409 when that store is not available; the index and its exported data are then kept.',
     stainlessPath: '(resource) indexes > (method) delete',
     qualified: 'client.indexes.delete',
     params: ['index_id: string;', 'organization_id?: string;', 'project_id?: string;'],
     markdown:
-      "## delete\n\n`client.indexes.delete(index_id: string, organization_id?: string, project_id?: string): void`\n\n**delete** `/api/v1/indexes/{index_id}`\n\nDelete an index.\n\n### Parameters\n\n- `index_id: string`\n\n- `organization_id?: string`\n\n- `project_id?: string`\n\n### Example\n\n```typescript\nimport LlamaCloud from '@llamaindex/llama-cloud';\n\nconst client = new LlamaCloud();\n\nawait client.indexes.delete('index_id')\n```",
+      "## delete\n\n`client.indexes.delete(index_id: string, organization_id?: string, project_id?: string): void`\n\n**delete** `/api/v1/indexes/{index_id}`\n\nDelete an index.\n\nAlso deletes the data the index exported to its destination store. Answers 409 when that store is not available; the index and its exported data are then kept.\n\n### Parameters\n\n- `index_id: string`\n\n- `organization_id?: string`\n\n- `project_id?: string`\n\n### Example\n\n```typescript\nimport LlamaCloud from '@llamaindex/llama-cloud';\n\nconst client = new LlamaCloud();\n\nawait client.indexes.delete('index_id')\n```",
     perLanguage: {
       python: {
         method: 'indexes.delete',
@@ -6996,12 +6997,13 @@ const EMBEDDED_METHODS: MethodEntry[] = [
     endpoint: '/api/v1/indexes/{index_id}',
     httpMethod: 'delete',
     summary: 'Delete Index',
-    description: 'Delete an index.',
+    description:
+      'Delete an index.\n\nAlso deletes the data the index exported to its destination store. Answers 409 when that store is not available; the index and its exported data are then kept.',
     stainlessPath: '(resource) beta.indexes > (method) delete',
     qualified: 'client.beta.indexes.delete',
     params: ['index_id: string;', 'organization_id?: string;', 'project_id?: string;'],
     markdown:
-      "## delete\n\n`client.beta.indexes.delete(index_id: string, organization_id?: string, project_id?: string): void`\n\n**delete** `/api/v1/indexes/{index_id}`\n\nDelete an index.\n\n### Parameters\n\n- `index_id: string`\n\n- `organization_id?: string`\n\n- `project_id?: string`\n\n### Example\n\n```typescript\nimport LlamaCloud from '@llamaindex/llama-cloud';\n\nconst client = new LlamaCloud();\n\nawait client.beta.indexes.delete('index_id')\n```",
+      "## delete\n\n`client.beta.indexes.delete(index_id: string, organization_id?: string, project_id?: string): void`\n\n**delete** `/api/v1/indexes/{index_id}`\n\nDelete an index.\n\nAlso deletes the data the index exported to its destination store. Answers 409 when that store is not available; the index and its exported data are then kept.\n\n### Parameters\n\n- `index_id: string`\n\n- `organization_id?: string`\n\n- `project_id?: string`\n\n### Example\n\n```typescript\nimport LlamaCloud from '@llamaindex/llama-cloud';\n\nconst client = new LlamaCloud();\n\nawait client.beta.indexes.delete('index_id')\n```",
     perLanguage: {
       python: {
         method: 'beta.indexes.delete',
@@ -8240,7 +8242,7 @@ const EMBEDDED_METHODS: MethodEntry[] = [
     httpMethod: 'post',
     summary: 'Create Directory',
     description:
-      "Create a new directory within the specified project.\n\nA connector subscription syncs into at most one directory. Creating a second one for the same\nsubscription returns `409` with the existing directory's id in `detail.directory_id`.",
+      "Create a new directory within the specified project.\n\nA connector subscription syncs into at most one directory. Creating a second one for the same\nsubscription returns `409` with the existing directory's id in `detail.directory_id`. A\nsubscription that is not in the project returns `404`.",
     stainlessPath: '(resource) beta.directories > (method) create',
     qualified: 'client.beta.directories.create',
     params: [
@@ -8255,7 +8257,7 @@ const EMBEDDED_METHODS: MethodEntry[] = [
     response:
       "{ id: string; name: string; project_id: string; connector_subscription_id?: string; created_at?: string; deleted_at?: string; description?: string; expires_at?: string; system_metadata?: object; type?: 'ephemeral' | 'index' | 'user'; updated_at?: string; }",
     markdown:
-      "## create\n\n`client.beta.directories.create(name: string, organization_id?: string, project_id?: string, connector_subscription_id?: string, description?: string, system_metadata?: object, type?: 'ephemeral' | 'user'): { id: string; name: string; project_id: string; connector_subscription_id?: string; created_at?: string; deleted_at?: string; description?: string; expires_at?: string; system_metadata?: object; type?: 'ephemeral' | 'index' | 'user'; updated_at?: string; }`\n\n**post** `/api/v1/beta/directories`\n\nCreate a new directory within the specified project.\n\nA connector subscription syncs into at most one directory. Creating a second one for the same\nsubscription returns `409` with the existing directory's id in `detail.directory_id`.\n\n### Parameters\n\n- `name: string`\n  Human-readable name for the directory.\n\n- `organization_id?: string`\n\n- `project_id?: string`\n\n- `connector_subscription_id?: string`\n  Connector Subscription whose files sync into this directory. Omit for manual uploads.\n\n- `description?: string`\n  Optional description shown to users.\n\n- `system_metadata?: object`\n  Reserved system-managed metadata.\n\n- `type?: 'ephemeral' | 'user'`\n  Directory type. Use 'ephemeral' for batch processing with automatic cleanup.\n\n### Returns\n\n- `{ id: string; name: string; project_id: string; connector_subscription_id?: string; created_at?: string; deleted_at?: string; description?: string; expires_at?: string; system_metadata?: object; type?: 'ephemeral' | 'index' | 'user'; updated_at?: string; }`\n  API response schema for a directory.\n\n  - `id: string`\n  - `name: string`\n  - `project_id: string`\n  - `connector_subscription_id?: string`\n  - `created_at?: string`\n  - `deleted_at?: string`\n  - `description?: string`\n  - `expires_at?: string`\n  - `system_metadata?: object`\n  - `type?: 'ephemeral' | 'index' | 'user'`\n  - `updated_at?: string`\n\n### Example\n\n```typescript\nimport LlamaCloud from '@llamaindex/llama-cloud';\n\nconst client = new LlamaCloud();\n\nconst directory = await client.beta.directories.create({ name: 'x' });\n\nconsole.log(directory);\n```",
+      "## create\n\n`client.beta.directories.create(name: string, organization_id?: string, project_id?: string, connector_subscription_id?: string, description?: string, system_metadata?: object, type?: 'ephemeral' | 'user'): { id: string; name: string; project_id: string; connector_subscription_id?: string; created_at?: string; deleted_at?: string; description?: string; expires_at?: string; system_metadata?: object; type?: 'ephemeral' | 'index' | 'user'; updated_at?: string; }`\n\n**post** `/api/v1/beta/directories`\n\nCreate a new directory within the specified project.\n\nA connector subscription syncs into at most one directory. Creating a second one for the same\nsubscription returns `409` with the existing directory's id in `detail.directory_id`. A\nsubscription that is not in the project returns `404`.\n\n### Parameters\n\n- `name: string`\n  Human-readable name for the directory.\n\n- `organization_id?: string`\n\n- `project_id?: string`\n\n- `connector_subscription_id?: string`\n  Connector Subscription whose files sync into this directory. Omit for manual uploads.\n\n- `description?: string`\n  Optional description shown to users.\n\n- `system_metadata?: object`\n  Reserved system-managed metadata.\n\n- `type?: 'ephemeral' | 'user'`\n  Directory type. Use 'ephemeral' for batch processing with automatic cleanup.\n\n### Returns\n\n- `{ id: string; name: string; project_id: string; connector_subscription_id?: string; created_at?: string; deleted_at?: string; description?: string; expires_at?: string; system_metadata?: object; type?: 'ephemeral' | 'index' | 'user'; updated_at?: string; }`\n  API response schema for a directory.\n\n  - `id: string`\n  - `name: string`\n  - `project_id: string`\n  - `connector_subscription_id?: string`\n  - `created_at?: string`\n  - `deleted_at?: string`\n  - `description?: string`\n  - `expires_at?: string`\n  - `system_metadata?: object`\n  - `type?: 'ephemeral' | 'index' | 'user'`\n  - `updated_at?: string`\n\n### Example\n\n```typescript\nimport LlamaCloud from '@llamaindex/llama-cloud';\n\nconst client = new LlamaCloud();\n\nconst directory = await client.beta.directories.create({ name: 'x' });\n\nconsole.log(directory);\n```",
     perLanguage: {
       python: {
         method: 'beta.directories.create',
