@@ -5,7 +5,7 @@ import { APIPromise } from '../core/api-promise';
 import { PagePromise, PaginatedCursor, type PaginatedCursorParams } from '../core/pagination';
 import { RequestOptions } from '../internal/request-options';
 import { path } from '../internal/utils/path';
-import { pollUntilComplete, PollingOptions, DEFAULT_TIMEOUT } from '../core/polling';
+import { pollUntilComplete, longPollRequestOptions, PollingOptions, DEFAULT_TIMEOUT } from '../core/polling';
 
 export class Classify extends APIResource {
   /**
@@ -160,6 +160,13 @@ export class Classify extends APIResource {
       return await this.get(jobID, query, requestOptions);
     };
 
+    const longPoll = async (hold: number): Promise<ClassifyGetResponse> => {
+      return await this._client.get(
+        path`/api/v2/classify/${jobID}/completion`,
+        longPollRequestOptions(hold, query, requestOptions),
+      );
+    };
+
     const isComplete = (job: ClassifyGetResponse): boolean => {
       return job.status === 'COMPLETED';
     };
@@ -176,13 +183,20 @@ export class Classify extends APIResource {
       return errorParts.join(' | ');
     };
 
-    return await pollUntilComplete(getStatus, isComplete, isError, getErrorMessage, {
-      pollingInterval,
-      maxInterval,
-      timeout: timeout || DEFAULT_TIMEOUT,
-      backoff,
-      verbose,
-    });
+    return await pollUntilComplete(
+      getStatus,
+      isComplete,
+      isError,
+      getErrorMessage,
+      {
+        pollingInterval,
+        maxInterval,
+        timeout: timeout || DEFAULT_TIMEOUT,
+        backoff,
+        verbose,
+      },
+      longPoll,
+    );
   }
 
   /**

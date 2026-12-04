@@ -27,6 +27,9 @@ export class Indexes extends APIResource {
   /**
    * Delete an index.
    *
+   * Also deletes the data the index exported to its destination store. Answers 409
+   * when that store is not available; the index and its exported data are then kept.
+   *
    * @example
    * ```ts
    * await client.indexes.delete('index_id');

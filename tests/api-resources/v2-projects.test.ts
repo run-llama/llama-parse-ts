@@ -26,6 +26,7 @@ describe('resource v2Projects', () => {
     await expect(
       client.v2Projects.list(
         {
+          external_id: 'external_id',
           name: 'name',
           organization_id: 'organization_id',
           page_size: 1,

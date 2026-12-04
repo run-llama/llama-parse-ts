@@ -76,6 +76,7 @@ describe('resource parsing', () => {
             output_tables_as_markdown: true,
           },
         },
+        max_rows_per_table: 50,
         save_output_pdf: true,
         spatial_text: {
           do_not_unroll_columns: true,

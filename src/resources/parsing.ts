@@ -8,7 +8,7 @@ import { RequestOptions } from '../internal/request-options';
 import { path } from '../internal/utils/path';
 import { type Uploadable } from '../core/uploads';
 import { multipartFormRequestOptions } from '../internal/uploads';
-import { pollUntilComplete, PollingOptions, DEFAULT_TIMEOUT } from '../core/polling';
+import { pollUntilComplete, longPollRequestOptions, PollingOptions, DEFAULT_TIMEOUT } from '../core/polling';
 
 export class Parsing extends APIResource {
   /**
@@ -219,6 +219,13 @@ export class Parsing extends APIResource {
       return await this.get(jobID, query, requestOptions);
     };
 
+    const longPoll = async (hold: number): Promise<ParsingGetResponse> => {
+      return await this._client.get(
+        path`/api/v2/parse/${jobID}/completion`,
+        longPollRequestOptions(hold, query, requestOptions),
+      );
+    };
+
     const isComplete = (result: ParsingGetResponse): boolean => {
       return result.job.status === 'COMPLETED';
     };
@@ -235,13 +242,20 @@ export class Parsing extends APIResource {
       return errorParts.join(' | ');
     };
 
-    return await pollUntilComplete(getStatus, isComplete, isError, getErrorMessage, {
-      pollingInterval,
-      maxInterval,
-      timeout: timeout || DEFAULT_TIMEOUT,
-      backoff,
-      verbose,
-    });
+    return await pollUntilComplete(
+      getStatus,
+      isComplete,
+      isError,
+      getErrorMessage,
+      {
+        pollingInterval,
+        maxInterval,
+        timeout: timeout || DEFAULT_TIMEOUT,
+        backoff,
+        verbose,
+      },
+      longPoll,
+    );
   }
 
   /**
@@ -361,6 +375,12 @@ export interface BBox {
    * End index in the text
    */
   end_index?: number | null;
+
+  /**
+   * Filename of the saved layout image cut from this region; equals `filename` of an
+   * `images_content_metadata` entry.
+   */
+  image_filename?: string | null;
 
   /**
    * Label for the bounding box
@@ -597,9 +617,16 @@ export namespace FormField {
           span: Array<unknown>;
 
           /**
+           * Set to 'glyph_advances' when supplied glyph advances positioned every character
+           * box. An absent marker leaves the positioning method unknown. Older outputs can
+           * omit it, and joined words can combine glyph-positioned and interpolated boxes.
+           */
+          char_geometry?: 'glyph_advances' | null;
+
+          /**
            * Per-character grounding within the word, present when `granular_bboxes` includes
-           * 'char' (Agentic Plus only). Each box is an even split of the word box across the
-           * word's characters.
+           * 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+           * otherwise they divide the word box evenly.
            */
           chars?: Array<Word.Char> | null;
         }
@@ -677,9 +704,16 @@ export namespace FormField {
           span: Array<unknown>;
 
           /**
+           * Set to 'glyph_advances' when supplied glyph advances positioned every character
+           * box. An absent marker leaves the positioning method unknown. Older outputs can
+           * omit it, and joined words can combine glyph-positioned and interpolated boxes.
+           */
+          char_geometry?: 'glyph_advances' | null;
+
+          /**
            * Per-character grounding within the word, present when `granular_bboxes` includes
-           * 'char' (Agentic Plus only). Each box is an even split of the word box across the
-           * word's characters.
+           * 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+           * otherwise they divide the word box evenly.
            */
           chars?: Array<Word.Char> | null;
         }
@@ -757,9 +791,16 @@ export namespace FormField {
           span: Array<unknown>;
 
           /**
+           * Set to 'glyph_advances' when supplied glyph advances positioned every character
+           * box. An absent marker leaves the positioning method unknown. Older outputs can
+           * omit it, and joined words can combine glyph-positioned and interpolated boxes.
+           */
+          char_geometry?: 'glyph_advances' | null;
+
+          /**
            * Per-character grounding within the word, present when `granular_bboxes` includes
-           * 'char' (Agentic Plus only). Each box is an even split of the word box across the
-           * word's characters.
+           * 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+           * otherwise they divide the word box evenly.
            */
           chars?: Array<Word.Char> | null;
         }
@@ -940,9 +981,16 @@ export namespace FormSection {
           span: Array<unknown>;
 
           /**
+           * Set to 'glyph_advances' when supplied glyph advances positioned every character
+           * box. An absent marker leaves the positioning method unknown. Older outputs can
+           * omit it, and joined words can combine glyph-positioned and interpolated boxes.
+           */
+          char_geometry?: 'glyph_advances' | null;
+
+          /**
            * Per-character grounding within the word, present when `granular_bboxes` includes
-           * 'char' (Agentic Plus only). Each box is an even split of the word box across the
-           * word's characters.
+           * 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+           * otherwise they divide the word box evenly.
            */
           chars?: Array<Word.Char> | null;
         }
@@ -1020,9 +1068,16 @@ export namespace FormSection {
           span: Array<unknown>;
 
           /**
+           * Set to 'glyph_advances' when supplied glyph advances positioned every character
+           * box. An absent marker leaves the positioning method unknown. Older outputs can
+           * omit it, and joined words can combine glyph-positioned and interpolated boxes.
+           */
+          char_geometry?: 'glyph_advances' | null;
+
+          /**
            * Per-character grounding within the word, present when `granular_bboxes` includes
-           * 'char' (Agentic Plus only). Each box is an even split of the word box across the
-           * word's characters.
+           * 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+           * otherwise they divide the word box evenly.
            */
           chars?: Array<Word.Char> | null;
         }
@@ -1186,9 +1241,16 @@ export namespace FormTable {
           span: Array<unknown>;
 
           /**
+           * Set to 'glyph_advances' when supplied glyph advances positioned every character
+           * box. An absent marker leaves the positioning method unknown. Older outputs can
+           * omit it, and joined words can combine glyph-positioned and interpolated boxes.
+           */
+          char_geometry?: 'glyph_advances' | null;
+
+          /**
            * Per-character grounding within the word, present when `granular_bboxes` includes
-           * 'char' (Agentic Plus only). Each box is an even split of the word box across the
-           * word's characters.
+           * 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+           * otherwise they divide the word box evenly.
            */
           chars?: Array<Word.Char> | null;
         }
@@ -1266,9 +1328,16 @@ export namespace FormTable {
           span: Array<unknown>;
 
           /**
+           * Set to 'glyph_advances' when supplied glyph advances positioned every character
+           * box. An absent marker leaves the positioning method unknown. Older outputs can
+           * omit it, and joined words can combine glyph-positioned and interpolated boxes.
+           */
+          char_geometry?: 'glyph_advances' | null;
+
+          /**
            * Per-character grounding within the word, present when `granular_bboxes` includes
-           * 'char' (Agentic Plus only). Each box is an even split of the word box across the
-           * word's characters.
+           * 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+           * otherwise they divide the word box evenly.
            */
           chars?: Array<Word.Char> | null;
         }
@@ -1346,9 +1415,16 @@ export namespace FormTable {
           span: Array<unknown>;
 
           /**
+           * Set to 'glyph_advances' when supplied glyph advances positioned every character
+           * box. An absent marker leaves the positioning method unknown. Older outputs can
+           * omit it, and joined words can combine glyph-positioned and interpolated boxes.
+           */
+          char_geometry?: 'glyph_advances' | null;
+
+          /**
            * Per-character grounding within the word, present when `granular_bboxes` includes
-           * 'char' (Agentic Plus only). Each box is an even split of the word box across the
-           * word's characters.
+           * 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+           * otherwise they divide the word box evenly.
            */
           chars?: Array<Word.Char> | null;
         }
@@ -1426,9 +1502,16 @@ export namespace FormTable {
           span: Array<unknown>;
 
           /**
+           * Set to 'glyph_advances' when supplied glyph advances positioned every character
+           * box. An absent marker leaves the positioning method unknown. Older outputs can
+           * omit it, and joined words can combine glyph-positioned and interpolated boxes.
+           */
+          char_geometry?: 'glyph_advances' | null;
+
+          /**
            * Per-character grounding within the word, present when `granular_bboxes` includes
-           * 'char' (Agentic Plus only). Each box is an even split of the word box across the
-           * word's characters.
+           * 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+           * otherwise they divide the word box evenly.
            */
           chars?: Array<Word.Char> | null;
         }
@@ -1572,9 +1655,16 @@ export namespace FormText {
           span: Array<unknown>;
 
           /**
+           * Set to 'glyph_advances' when supplied glyph advances positioned every character
+           * box. An absent marker leaves the positioning method unknown. Older outputs can
+           * omit it, and joined words can combine glyph-positioned and interpolated boxes.
+           */
+          char_geometry?: 'glyph_advances' | null;
+
+          /**
            * Per-character grounding within the word, present when `granular_bboxes` includes
-           * 'char' (Agentic Plus only). Each box is an even split of the word box across the
-           * word's characters.
+           * 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+           * otherwise they divide the word box evenly.
            */
           chars?: Array<Word.Char> | null;
         }
@@ -1652,9 +1742,16 @@ export namespace FormText {
           span: Array<unknown>;
 
           /**
+           * Set to 'glyph_advances' when supplied glyph advances positioned every character
+           * box. An absent marker leaves the positioning method unknown. Older outputs can
+           * omit it, and joined words can combine glyph-positioned and interpolated boxes.
+           */
+          char_geometry?: 'glyph_advances' | null;
+
+          /**
            * Per-character grounding within the word, present when `granular_bboxes` includes
-           * 'char' (Agentic Plus only). Each box is an even split of the word box across the
-           * word's characters.
+           * 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+           * otherwise they divide the word box evenly.
            */
           chars?: Array<Word.Char> | null;
         }
@@ -1732,9 +1829,16 @@ export namespace FormText {
           span: Array<unknown>;
 
           /**
+           * Set to 'glyph_advances' when supplied glyph advances positioned every character
+           * box. An absent marker leaves the positioning method unknown. Older outputs can
+           * omit it, and joined words can combine glyph-positioned and interpolated boxes.
+           */
+          char_geometry?: 'glyph_advances' | null;
+
+          /**
            * Per-character grounding within the word, present when `granular_bboxes` includes
-           * 'char' (Agentic Plus only). Each box is an even split of the word box across the
-           * word's characters.
+           * 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+           * otherwise they divide the word box evenly.
            */
           chars?: Array<Word.Char> | null;
         }
@@ -2732,6 +2836,12 @@ export namespace ParsingGetResponse {
       content_type?: string | null;
 
       /**
+       * Layout class of the region a layout image was cut from: 'chart', 'table',
+       * 'image' or 'seal'. Null for other images.
+       */
+      label?: string | null;
+
+      /**
        * Presigned URL to download the image
        */
       presigned_url?: string | null;
@@ -2741,6 +2851,13 @@ export namespace ParsingGetResponse {
        * release.
        */
       size_bytes?: number | null;
+
+      /**
+       * Figure classes of the region a layout image was cut from, e.g. ['line_chart'] or
+       * ['logo']; empty when the region has no figure classification. Null for other
+       * images.
+       */
+      sublabels?: Array<string> | null;
     }
 
     export namespace Image {
@@ -2822,12 +2939,31 @@ export namespace ParsingGetResponse {
       success: true;
 
       /**
+       * Quality concerns about page content outside any table (e.g.
+       * struck_text_not_marked, page_rows_not_in_output); absent when none were found
+       */
+      parse_concerns?: Array<StructuredResultPage.ParseConcern> | null;
+
+      /**
        * Extracted revisions and comments on the page
        */
       revisions?: Array<StructuredResultPage.Revision> | null;
     }
 
     export namespace StructuredResultPage {
+      export interface ParseConcern {
+        /**
+         * Human-readable details about the concern
+         */
+        details: string;
+
+        /**
+         * Type of parse concern (e.g. header_value_type_mismatch,
+         * inconsistent_row_cell_count)
+         */
+        type: string;
+      }
+
       /**
        * One extracted document revision linked to page content.
        */
@@ -3244,6 +3380,9 @@ export interface ParsingListVersionsResponse {
    * Versions for the agentic tier
    */
   agentic: Array<
+    | '2026-12-01'
+    | '2026-11-30'
+    | '2026-11-22'
     | '2026-11-09'
     | '2026-11-05'
     | '2026-10-30'
@@ -3304,6 +3443,9 @@ export interface ParsingListVersionsResponse {
    * Versions for the agentic_plus tier
    */
   agentic_plus: Array<
+    | '2026-11-30'
+    | '2026-11-27'
+    | '2026-11-26'
     | '2026-11-19'
     | '2026-11-18'
     | '2026-11-17'
@@ -3364,6 +3506,10 @@ export interface ParsingListVersionsResponse {
    * Versions for the cost_effective tier
    */
   cost_effective: Array<
+    | '2026-12-01'
+    | '2026-11-30'
+    | '2026-11-24'
+    | '2026-11-22'
     | '2026-11-09'
     | '2026-11-05'
     | '2026-10-30'
@@ -3388,7 +3534,7 @@ export interface ParsingListVersionsResponse {
   /**
    * Versions for the fast tier
    */
-  fast: Array<'2026-11-12' | '2026-06-15' | '2025-12-11'>;
+  fast: Array<'2026-11-30' | '2026-11-12' | '2026-06-15' | '2025-12-11'>;
 
   /**
    * Version `latest` currently resolves to, per tier
@@ -3437,14 +3583,14 @@ export interface ParsingCreateParams {
    *
    * Current `latest` by tier:
    *
-   * - `fast`: `2026-11-12`
-   * - `cost_effective`: `2026-11-09`
-   * - `agentic`: `2026-11-09`
-   * - `agentic_plus`: `2026-11-19`
+   * - `fast`: `2026-11-30`
+   * - `cost_effective`: `2026-12-01`
+   * - `agentic`: `2026-12-01`
+   * - `agentic_plus`: `2026-11-30`
    *
    * Full list: `GET /api/v2/parse/versions`.
    */
-  version: 'latest' | '2026-11-19' | '2026-11-12' | '2026-11-09' | (string & {});
+  version: 'latest' | '2026-12-01' | '2026-11-30' | (string & {});
 
   /**
    * Query param
@@ -3774,6 +3920,13 @@ export namespace ParsingCreateParams {
      * Markdown formatting options including table styles and link annotations
      */
     markdown?: OutputOptions.Markdown;
+
+    /**
+     * Most rows in one table of a sheet, its repeated header row included. A longer
+     * sheet comes back split across consecutive pages, each starting with the sheet's
+     * first row as its header. Applies to spreadsheet inputs (CSV, TSV, XLSX)
+     */
+    max_rows_per_table?: number | null;
 
     /**
      * Save a PDF copy of the parsed document, retrievable via
@@ -4348,14 +4501,14 @@ export namespace ParsingCreateParams {
          *
          * Current `latest` by tier:
          *
-         * - `fast`: `2026-11-12`
-         * - `cost_effective`: `2026-11-09`
-         * - `agentic`: `2026-11-09`
-         * - `agentic_plus`: `2026-11-19`
+         * - `fast`: `2026-11-30`
+         * - `cost_effective`: `2026-12-01`
+         * - `agentic`: `2026-12-01`
+         * - `agentic_plus`: `2026-11-30`
          *
          * Full list: `GET /api/v2/parse/versions`.
          */
-        version?: 'latest' | '2026-11-19' | '2026-11-12' | '2026-11-09' | (string & {}) | null;
+        version?: 'latest' | '2026-12-01' | '2026-11-30' | (string & {}) | null;
       }
 
       export namespace ParsingConf {

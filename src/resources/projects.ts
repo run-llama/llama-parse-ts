@@ -7,7 +7,9 @@ import { path } from '../internal/utils/path';
 
 export class Projects extends APIResource {
   /**
-   * List projects or get one by name
+   * List projects or get one by name. Deprecated: use `GET /api/v2/projects`.
+   *
+   * @deprecated
    */
   list(
     query: ProjectListParams | null | undefined = {},

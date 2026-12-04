@@ -640,7 +640,7 @@ export interface HuggingFaceInferenceAPIEmbedding {
    * Hugging Face token. Will default to the locally saved token. Pass token=False if
    * you don’t want to send your token to the server.
    */
-  token?: string | boolean | null;
+  token?: boolean | string | null;
 
   class_name?: string;
 
