@@ -2910,11 +2910,17 @@ const EMBEDDED_METHODS: MethodEntry[] = [
     description: 'List projects in an organization. Requires `organization_id` or a project-scoped API key.',
     stainlessPath: '(resource) v2_projects > (method) list',
     qualified: 'client.v2Projects.list',
-    params: ['name?: string;', 'organization_id?: string;', 'page_size?: number;', 'page_token?: string;'],
+    params: [
+      'external_id?: string;',
+      'name?: string;',
+      'organization_id?: string;',
+      'page_size?: number;',
+      'page_token?: string;',
+    ],
     response:
-      '{ id: string; name: string; organization_id: string; created_at?: string; is_default?: boolean; updated_at?: string; }',
+      '{ id: string; name: string; organization_id: string; created_at?: string; external_id?: string; is_default?: boolean; updated_at?: string; }',
     markdown:
-      "## list\n\n`client.v2Projects.list(name?: string, organization_id?: string, page_size?: number, page_token?: string): { id: string; name: string; organization_id: string; created_at?: string; is_default?: boolean; updated_at?: string; }`\n\n**get** `/api/v2/projects`\n\nList projects in an organization. Requires `organization_id` or a project-scoped API key.\n\n### Parameters\n\n- `name?: string`\n\n- `organization_id?: string`\n\n- `page_size?: number`\n\n- `page_token?: string`\n\n### Returns\n\n- `{ id: string; name: string; organization_id: string; created_at?: string; is_default?: boolean; updated_at?: string; }`\n  API response schema for a project.\n\n  - `id: string`\n  - `name: string`\n  - `organization_id: string`\n  - `created_at?: string`\n  - `is_default?: boolean`\n  - `updated_at?: string`\n\n### Example\n\n```typescript\nimport LlamaCloud from '@llamaindex/llama-cloud';\n\nconst client = new LlamaCloud();\n\n// Automatically fetches more pages as needed.\nfor await (const v2ProjectListResponse of client.v2Projects.list()) {\n  console.log(v2ProjectListResponse);\n}\n```",
+      "## list\n\n`client.v2Projects.list(external_id?: string, name?: string, organization_id?: string, page_size?: number, page_token?: string): { id: string; name: string; organization_id: string; created_at?: string; external_id?: string; is_default?: boolean; updated_at?: string; }`\n\n**get** `/api/v2/projects`\n\nList projects in an organization. Requires `organization_id` or a project-scoped API key.\n\n### Parameters\n\n- `external_id?: string`\n\n- `name?: string`\n\n- `organization_id?: string`\n\n- `page_size?: number`\n\n- `page_token?: string`\n\n### Returns\n\n- `{ id: string; name: string; organization_id: string; created_at?: string; external_id?: string; is_default?: boolean; updated_at?: string; }`\n  API response schema for a project.\n\n  - `id: string`\n  - `name: string`\n  - `organization_id: string`\n  - `created_at?: string`\n  - `external_id?: string`\n  - `is_default?: boolean`\n  - `updated_at?: string`\n\n### Example\n\n```typescript\nimport LlamaCloud from '@llamaindex/llama-cloud';\n\nconst client = new LlamaCloud();\n\n// Automatically fetches more pages as needed.\nfor await (const v2ProjectListResponse of client.v2Projects.list()) {\n  console.log(v2ProjectListResponse);\n}\n```",
     perLanguage: {
       python: {
         method: 'v2_projects.list',
@@ -2961,9 +2967,9 @@ const EMBEDDED_METHODS: MethodEntry[] = [
     qualified: 'client.v2Projects.get',
     params: ['project_id: string;', 'organization_id?: string;'],
     response:
-      '{ id: string; name: string; organization_id: string; created_at?: string; is_default?: boolean; updated_at?: string; }',
+      '{ id: string; name: string; organization_id: string; created_at?: string; external_id?: string; is_default?: boolean; updated_at?: string; }',
     markdown:
-      "## get\n\n`client.v2Projects.get(project_id: string, organization_id?: string): { id: string; name: string; organization_id: string; created_at?: string; is_default?: boolean; updated_at?: string; }`\n\n**get** `/api/v2/projects/{project_id}`\n\nGet a project by ID.\n\n### Parameters\n\n- `project_id: string`\n\n- `organization_id?: string`\n\n### Returns\n\n- `{ id: string; name: string; organization_id: string; created_at?: string; is_default?: boolean; updated_at?: string; }`\n  API response schema for a project.\n\n  - `id: string`\n  - `name: string`\n  - `organization_id: string`\n  - `created_at?: string`\n  - `is_default?: boolean`\n  - `updated_at?: string`\n\n### Example\n\n```typescript\nimport LlamaCloud from '@llamaindex/llama-cloud';\n\nconst client = new LlamaCloud();\n\nconst v2Project = await client.v2Projects.get('182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e');\n\nconsole.log(v2Project);\n```",
+      "## get\n\n`client.v2Projects.get(project_id: string, organization_id?: string): { id: string; name: string; organization_id: string; created_at?: string; external_id?: string; is_default?: boolean; updated_at?: string; }`\n\n**get** `/api/v2/projects/{project_id}`\n\nGet a project by ID.\n\n### Parameters\n\n- `project_id: string`\n\n- `organization_id?: string`\n\n### Returns\n\n- `{ id: string; name: string; organization_id: string; created_at?: string; external_id?: string; is_default?: boolean; updated_at?: string; }`\n  API response schema for a project.\n\n  - `id: string`\n  - `name: string`\n  - `organization_id: string`\n  - `created_at?: string`\n  - `external_id?: string`\n  - `is_default?: boolean`\n  - `updated_at?: string`\n\n### Example\n\n```typescript\nimport LlamaCloud from '@llamaindex/llama-cloud';\n\nconst client = new LlamaCloud();\n\nconst v2Project = await client.v2Projects.get('182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e');\n\nconsole.log(v2Project);\n```",
     perLanguage: {
       python: {
         method: 'v2_projects.get',
