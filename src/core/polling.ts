@@ -78,6 +78,26 @@ export interface PollingOptions {
 
 export const DEFAULT_TIMEOUT = 7200.0; // 2 hours
 
+export const LONG_POLL_HOLD_SECONDS = 25.0; // longest hold of one long-poll request
+export const LONG_POLL_WINDOW_SECONDS = 60.0; // long-poll for 1 minute, then poll
+export const LONG_POLL_TIMEOUT_MARGIN_SECONDS = 15.0; // HTTP timeout above the hold
+
+/**
+ * Request options for one long-poll request, sent without retries.
+ */
+export function longPollRequestOptions<O extends object>(
+  hold: number,
+  query: object | null | undefined,
+  options: O,
+): O & { query: Record<string, unknown>; timeout: number; maxRetries: number } {
+  return {
+    ...options,
+    query: { ...query, timeout_seconds: hold },
+    timeout: (hold + LONG_POLL_TIMEOUT_MARGIN_SECONDS) * 1000,
+    maxRetries: 0,
+  };
+}
+
 /**
  * Asynchronous polling utility that polls until a job completes.
  *
@@ -86,6 +106,7 @@ export const DEFAULT_TIMEOUT = 7200.0; // 2 hours
  * @param isErrorFn - Function to check if the status indicates an error
  * @param getErrorMessageFn - Function to extract error message from status
  * @param options - Polling configuration options
+ * @param longPollFn - Optional async function that long-polls the status for up to the given seconds
  * @returns The final status object when complete
  * @throws {PollingTimeoutError} If polling times out
  * @throws {PollingError} If the job fails
@@ -96,6 +117,7 @@ export async function pollUntilComplete<T>(
   isErrorFn: (status: T) => boolean,
   getErrorMessageFn: (status: T) => string,
   options: PollingOptions = {},
+  longPollFn?: ((hold: number) => Promise<T>) | undefined,
 ): Promise<T> {
   const {
     pollingInterval = 1.0,
@@ -109,12 +131,36 @@ export async function pollUntilComplete<T>(
   let tries = 0;
   let currentInterval = pollingInterval;
 
-  while (true) {
-    await new Promise((resolve) => setTimeout(resolve, currentInterval * 1000));
-    tries++;
+  const sleep = (seconds: number) => new Promise((resolve) => setTimeout(resolve, seconds * 1000));
 
-    // Get current status
-    const status = await getStatusFn();
+  while (true) {
+    let pause = 0;
+    let status: T | undefined;
+    if (longPollFn && (Date.now() - startTime) / 1000 >= LONG_POLL_WINDOW_SECONDS) {
+      longPollFn = undefined;
+    }
+    if (longPollFn) {
+      const askedAt = Date.now();
+      const waited = (askedAt - startTime) / 1000;
+      const hold = Math.min(
+        LONG_POLL_HOLD_SECONDS,
+        LONG_POLL_WINDOW_SECONDS - waited,
+        Math.max(0, timeout - waited),
+      );
+      try {
+        status = await longPollFn(hold);
+        // Answered early: wait out the rest of the interval
+        pause = Math.max(0, currentInterval - (Date.now() - askedAt) / 1000);
+      } catch {
+        // Fall back to polling
+        longPollFn = undefined;
+      }
+    }
+    if (status === undefined) {
+      await sleep(currentInterval);
+      status = await getStatusFn();
+    }
+    tries++;
 
     // Check if complete
     if (isCompleteFn(status)) {
@@ -139,6 +185,10 @@ export async function pollUntilComplete<T>(
     // Print progress
     if (verbose && tries % 10 === 0) {
       process.stdout.write('.');
+    }
+
+    if (pause > 0) {
+      await sleep(pause);
     }
 
     // Calculate next interval

@@ -8,7 +8,7 @@ import { RequestOptions } from '../internal/request-options';
 import { path } from '../internal/utils/path';
 import { type Uploadable } from '../core/uploads';
 import { multipartFormRequestOptions } from '../internal/uploads';
-import { pollUntilComplete, PollingOptions, DEFAULT_TIMEOUT } from '../core/polling';
+import { pollUntilComplete, longPollRequestOptions, PollingOptions, DEFAULT_TIMEOUT } from '../core/polling';
 
 export class Parsing extends APIResource {
   /**
@@ -219,6 +219,13 @@ export class Parsing extends APIResource {
       return await this.get(jobID, query, requestOptions);
     };
 
+    const longPoll = async (hold: number): Promise<ParsingGetResponse> => {
+      return await this._client.get(
+        path`/api/v2/parse/${jobID}/completion`,
+        longPollRequestOptions(hold, query, requestOptions),
+      );
+    };
+
     const isComplete = (result: ParsingGetResponse): boolean => {
       return result.job.status === 'COMPLETED';
     };
@@ -235,13 +242,20 @@ export class Parsing extends APIResource {
       return errorParts.join(' | ');
     };
 
-    return await pollUntilComplete(getStatus, isComplete, isError, getErrorMessage, {
-      pollingInterval,
-      maxInterval,
-      timeout: timeout || DEFAULT_TIMEOUT,
-      backoff,
-      verbose,
-    });
+    return await pollUntilComplete(
+      getStatus,
+      isComplete,
+      isError,
+      getErrorMessage,
+      {
+        pollingInterval,
+        maxInterval,
+        timeout: timeout || DEFAULT_TIMEOUT,
+        backoff,
+        verbose,
+      },
+      longPoll,
+    );
   }
 
   /**

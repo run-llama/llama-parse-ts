@@ -21,7 +21,12 @@ import { APIPromise } from '../../core/api-promise';
 import { PagePromise, PaginatedCursor, type PaginatedCursorParams } from '../../core/pagination';
 import { RequestOptions } from '../../internal/request-options';
 import { path } from '../../internal/utils/path';
-import { pollUntilComplete, PollingOptions, DEFAULT_TIMEOUT } from '../../core/polling';
+import {
+  pollUntilComplete,
+  longPollRequestOptions,
+  PollingOptions,
+  DEFAULT_TIMEOUT,
+} from '../../core/polling';
 
 export class Extract extends APIResource {
   review: ReviewAPI.Review = new ReviewAPI.Review(this._client);
@@ -231,6 +236,13 @@ export class Extract extends APIResource {
       return await this.get(jobID, query, requestOptions);
     };
 
+    const longPoll = async (hold: number): Promise<ExtractV2Job> => {
+      return await this._client.get(
+        path`/api/v2/extract/${jobID}/completion`,
+        longPollRequestOptions(hold, query, requestOptions),
+      );
+    };
+
     const isComplete = (job: ExtractV2Job): boolean => {
       return job.status === 'COMPLETED';
     };
@@ -247,13 +259,20 @@ export class Extract extends APIResource {
       return errorParts.join(' | ');
     };
 
-    return await pollUntilComplete(getStatus, isComplete, isError, getErrorMessage, {
-      pollingInterval,
-      maxInterval,
-      timeout: timeout || DEFAULT_TIMEOUT,
-      backoff,
-      verbose,
-    });
+    return await pollUntilComplete(
+      getStatus,
+      isComplete,
+      isError,
+      getErrorMessage,
+      {
+        pollingInterval,
+        maxInterval,
+        timeout: timeout || DEFAULT_TIMEOUT,
+        backoff,
+        verbose,
+      },
+      longPoll,
+    );
   }
 
   /**
