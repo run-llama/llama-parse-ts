@@ -65,6 +65,12 @@ export const sdkMethods: SdkMethod[] = [
     httpPath: '/api/v1/split/jobs/{split_job_id}',
   },
   {
+    clientCallName: 'client.split.getCompletion',
+    fullyQualifiedName: 'split.getCompletion',
+    httpMethod: 'get',
+    httpPath: '/api/v1/split/jobs/{split_job_id}/completion',
+  },
+  {
     clientCallName: 'client.split.delete',
     fullyQualifiedName: 'split.delete',
     httpMethod: 'delete',
@@ -87,6 +93,12 @@ export const sdkMethods: SdkMethod[] = [
     fullyQualifiedName: 'parsing.get',
     httpMethod: 'get',
     httpPath: '/api/v2/parse/{job_id}',
+  },
+  {
+    clientCallName: 'client.parsing.getCompletion',
+    fullyQualifiedName: 'parsing.getCompletion',
+    httpMethod: 'get',
+    httpPath: '/api/v2/parse/{job_id}/completion',
   },
   {
     clientCallName: 'client.parsing.list',
@@ -129,6 +141,12 @@ export const sdkMethods: SdkMethod[] = [
     fullyQualifiedName: 'extract.get',
     httpMethod: 'get',
     httpPath: '/api/v2/extract/{job_id}',
+  },
+  {
+    clientCallName: 'client.extract.getCompletion',
+    fullyQualifiedName: 'extract.getCompletion',
+    httpMethod: 'get',
+    httpPath: '/api/v2/extract/{job_id}/completion',
   },
   {
     clientCallName: 'client.extract.delete',
@@ -237,6 +255,12 @@ export const sdkMethods: SdkMethod[] = [
     fullyQualifiedName: 'classify.get',
     httpMethod: 'get',
     httpPath: '/api/v2/classify/{job_id}',
+  },
+  {
+    clientCallName: 'client.classify.getCompletion',
+    fullyQualifiedName: 'classify.getCompletion',
+    httpMethod: 'get',
+    httpPath: '/api/v2/classify/{job_id}/completion',
   },
   {
     clientCallName: 'client.classify.cancel',

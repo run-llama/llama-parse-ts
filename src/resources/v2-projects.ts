@@ -60,6 +60,11 @@ export interface V2ProjectListResponse {
   created_at?: string | null;
 
   /**
+   * Caller-assigned external tenant ID, unique within the organization.
+   */
+  external_id?: string | null;
+
+  /**
    * Whether this project is the default project for its organization.
    */
   is_default?: boolean;
@@ -95,6 +100,11 @@ export interface V2ProjectGetResponse {
   created_at?: string | null;
 
   /**
+   * Caller-assigned external tenant ID, unique within the organization.
+   */
+  external_id?: string | null;
+
+  /**
    * Whether this project is the default project for its organization.
    */
   is_default?: boolean;
@@ -106,6 +116,8 @@ export interface V2ProjectGetResponse {
 }
 
 export interface V2ProjectListParams extends PaginatedCursorParams {
+  external_id?: string | null;
+
   name?: string | null;
 
   organization_id?: string | null;

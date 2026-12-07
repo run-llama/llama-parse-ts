@@ -485,14 +485,14 @@ export interface ParseV2Parameters {
    *
    * Current `latest` by tier:
    *
-   * - `fast`: `2026-11-12`
-   * - `cost_effective`: `2026-11-09`
-   * - `agentic`: `2026-11-09`
-   * - `agentic_plus`: `2026-11-19`
+   * - `fast`: `2026-11-30`
+   * - `cost_effective`: `2026-12-01`
+   * - `agentic`: `2026-12-01`
+   * - `agentic_plus`: `2026-11-30`
    *
    * Full list: `GET /api/v2/parse/versions`.
    */
-  version: 'latest' | '2026-11-19' | '2026-11-12' | '2026-11-09' | (string & {});
+  version: 'latest' | '2026-12-01' | '2026-11-30' | (string & {});
 
   /**
    * Options for AI-powered parsing tiers (cost_effective, agentic, agentic_plus).
@@ -781,6 +781,13 @@ export namespace ParseV2Parameters {
      * Markdown formatting options including table styles and link annotations
      */
     markdown?: OutputOptions.Markdown;
+
+    /**
+     * Most rows in one table of a sheet, its repeated header row included. A longer
+     * sheet comes back split across consecutive pages, each starting with the sheet's
+     * first row as its header. Applies to spreadsheet inputs (CSV, TSV, XLSX)
+     */
+    max_rows_per_table?: number | null;
 
     /**
      * Save a PDF copy of the parsed document, retrievable via
@@ -1355,14 +1362,14 @@ export namespace ParseV2Parameters {
          *
          * Current `latest` by tier:
          *
-         * - `fast`: `2026-11-12`
-         * - `cost_effective`: `2026-11-09`
-         * - `agentic`: `2026-11-09`
-         * - `agentic_plus`: `2026-11-19`
+         * - `fast`: `2026-11-30`
+         * - `cost_effective`: `2026-12-01`
+         * - `agentic`: `2026-12-01`
+         * - `agentic_plus`: `2026-11-30`
          *
          * Full list: `GET /api/v2/parse/versions`.
          */
-        version?: 'latest' | '2026-11-19' | '2026-11-12' | '2026-11-09' | (string & {}) | null;
+        version?: 'latest' | '2026-12-01' | '2026-11-30' | (string & {}) | null;
       }
 
       export namespace ParsingConf {

@@ -21,7 +21,12 @@ import { APIPromise } from '../../core/api-promise';
 import { PagePromise, PaginatedCursor, type PaginatedCursorParams } from '../../core/pagination';
 import { RequestOptions } from '../../internal/request-options';
 import { path } from '../../internal/utils/path';
-import { pollUntilComplete, PollingOptions, DEFAULT_TIMEOUT } from '../../core/polling';
+import {
+  pollUntilComplete,
+  longPollRequestOptions,
+  PollingOptions,
+  DEFAULT_TIMEOUT,
+} from '../../core/polling';
 
 export class Extract extends APIResource {
   review: ReviewAPI.Review = new ReviewAPI.Review(this._client);
@@ -102,6 +107,34 @@ export class Extract extends APIResource {
     options?: RequestOptions,
   ): APIPromise<ExtractV2Job> {
     return this._client.get(path`/api/v2/extract/${jobID}`, { query, ...options });
+  }
+
+  /**
+   * Get an extraction job once it reaches a status (long-polling).
+   *
+   * The request stays open until the job reaches `condition` or `timeout_seconds`
+   * passes, then returns the job as `GET /extract/{job_id}` does, `expand` included.
+   * `terminal` (the default) waits for COMPLETED, FAILED or CANCELLED; `running`
+   * returns once the job has started or finished.
+   *
+   * The `X-Wait-Outcome` header says why the request ended: `met` when the job
+   * reached the condition, `timeout` when the wait ended before the job got there
+   * (send the request again to keep waiting), and `skipped` when the server answered
+   * without waiting (pause a second or two before asking again).
+   *
+   * @example
+   * ```ts
+   * const extractV2Job = await client.extract.getCompletion(
+   *   'job_id',
+   * );
+   * ```
+   */
+  getCompletion(
+    jobID: string,
+    query: ExtractGetCompletionParams | null | undefined = {},
+    options?: RequestOptions,
+  ): APIPromise<ExtractV2Job> {
+    return this._client.get(path`/api/v2/extract/${jobID}/completion`, { query, ...options });
   }
 
   /**
@@ -231,6 +264,13 @@ export class Extract extends APIResource {
       return await this.get(jobID, query, requestOptions);
     };
 
+    const longPoll = async (hold: number): Promise<ExtractV2Job> => {
+      return await this._client.get(
+        path`/api/v2/extract/${jobID}/completion`,
+        longPollRequestOptions(hold, query, requestOptions),
+      );
+    };
+
     const isComplete = (job: ExtractV2Job): boolean => {
       return job.status === 'COMPLETED';
     };
@@ -247,13 +287,20 @@ export class Extract extends APIResource {
       return errorParts.join(' | ');
     };
 
-    return await pollUntilComplete(getStatus, isComplete, isError, getErrorMessage, {
-      pollingInterval,
-      maxInterval,
-      timeout: timeout || DEFAULT_TIMEOUT,
-      backoff,
-      verbose,
-    });
+    return await pollUntilComplete(
+      getStatus,
+      isComplete,
+      isError,
+      getErrorMessage,
+      {
+        pollingInterval,
+        maxInterval,
+        timeout: timeout || DEFAULT_TIMEOUT,
+        backoff,
+        verbose,
+      },
+      longPoll,
+    );
   }
 
   /**
@@ -966,6 +1013,27 @@ export interface ExtractGetParams {
   project_id?: string | null;
 }
 
+export interface ExtractGetCompletionParams {
+  /**
+   * How far along the job must be for the request to answer.
+   */
+  condition?: 'running' | 'terminal';
+
+  /**
+   * Additional fields to include: configuration, extract_metadata, usage
+   */
+  expand?: Array<string>;
+
+  organization_id?: string | null;
+
+  project_id?: string | null;
+
+  /**
+   * Longest time to hold the request, in seconds. The server may answer sooner.
+   */
+  timeout_seconds?: number | null;
+}
+
 export interface ExtractDeleteParams {
   force?: boolean;
 
@@ -1042,6 +1110,7 @@ export declare namespace Extract {
     type ExtractCreateParams as ExtractCreateParams,
     type ExtractListParams as ExtractListParams,
     type ExtractGetParams as ExtractGetParams,
+    type ExtractGetCompletionParams as ExtractGetCompletionParams,
     type ExtractDeleteParams as ExtractDeleteParams,
     type ExtractCancelParams as ExtractCancelParams,
     type ExtractValidateSchemaParams as ExtractValidateSchemaParams,

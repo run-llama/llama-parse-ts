@@ -89,6 +89,34 @@ export class Split extends APIResource {
   }
 
   /**
+   * Get a split job once it reaches a status (long-polling).
+   *
+   * The request stays open until the job reaches `condition` or `timeout_seconds`
+   * passes, then returns the job as `GET /split/jobs/{split_job_id}` does.
+   * `terminal` (the default) waits for completed, failed or cancelled; `processing`
+   * returns once the job has started or finished.
+   *
+   * The `X-Wait-Outcome` header says why the request ended: `met` when the job
+   * reached the condition, `timeout` when the wait ended before the job got there
+   * (send the request again to keep waiting), and `skipped` when the server answered
+   * without waiting (pause a second or two before asking again).
+   *
+   * @example
+   * ```ts
+   * const response = await client.split.getCompletion(
+   *   'split_job_id',
+   * );
+   * ```
+   */
+  getCompletion(
+    splitJobID: string,
+    query: SplitGetCompletionParams | null | undefined = {},
+    options?: RequestOptions,
+  ): APIPromise<SplitGetCompletionResponse> {
+    return this._client.get(path`/api/v1/split/jobs/${splitJobID}/completion`, { query, ...options });
+  }
+
+  /**
    * Delete a split job and its results. A job that is not in a terminal state is
    * refused with 409; cancel it first.
    *
@@ -755,6 +783,160 @@ export namespace SplitGetResponse {
   }
 }
 
+/**
+ * A split job.
+ */
+export interface SplitGetCompletionResponse {
+  /**
+   * Unique identifier for the split job.
+   */
+  id: string;
+
+  /**
+   * Categories used for splitting.
+   */
+  categories: Array<BetaSplitAPI.SplitCategory>;
+
+  /**
+   * Whether the input was a file or parse job
+   */
+  document_input_type: 'file_id' | 'parse_job_id' | 'url';
+
+  /**
+   * File ID or parse job ID
+   */
+  file_input: string;
+
+  /**
+   * Project this job belongs to.
+   */
+  project_id: string;
+
+  /**
+   * Current job status. Valid values are: pending, processing, completed, failed,
+   * cancelled.
+   */
+  status: string;
+
+  /**
+   * User who created this job.
+   */
+  user_id: string;
+
+  /**
+   * Split version used for this job.
+   */
+  version: string;
+
+  /**
+   * Split configuration ID used for this job.
+   */
+  configuration_id?: string | null;
+
+  /**
+   * Creation datetime
+   */
+  created_at?: string | null;
+
+  /**
+   * Error message if the job failed.
+   */
+  error_message?: string | null;
+
+  /**
+   * Saved parse configuration ID requested for this job, if any.
+   */
+  parse_config_id?: string | null;
+
+  /**
+   * Parse tier requested for this job, if any.
+   */
+  parse_tier?: string | null;
+
+  /**
+   * Result of a completed split job.
+   */
+  result?: BetaSplitAPI.SplitResultResponse | null;
+
+  /**
+   * Strategy used for splitting.
+   */
+  splitting_strategy?: SplitGetCompletionResponse.SplittingStrategy;
+
+  /**
+   * Page selection requested for this job, if any.
+   */
+  target_pages?: string | null;
+
+  /**
+   * Idempotency key scoped to the project, if one was provided.
+   */
+  transaction_id?: string | null;
+
+  /**
+   * Update datetime
+   */
+  updated_at?: string | null;
+
+  /**
+   * Advisory findings about the categories this job uses; empty when none.
+   */
+  warnings?: Array<SplitGetCompletionResponse.Warning>;
+}
+
+export namespace SplitGetCompletionResponse {
+  /**
+   * Strategy used for splitting.
+   */
+  export interface SplittingStrategy {
+    /**
+     * Controls handling of pages that don't match any category. 'include': pages can
+     * be grouped as 'uncategorized' and included in results. 'forbid': all pages must
+     * be assigned to a defined category. 'omit': pages can be classified as
+     * 'uncategorized' but are excluded from results.
+     */
+    allow_uncategorized?: 'forbid' | 'include' | 'omit';
+
+    /**
+     * Free-form guidance for where segment boundaries are placed.
+     */
+    custom_instructions?: string | null;
+
+    /**
+     * Minimum pages per segment. Shorter segments are merged into an adjacent segment;
+     * 1 disables merging.
+     */
+    min_pages_per_split?: number;
+
+    /**
+     * Where a new segment starts: document at each new document, category wherever the
+     * category changes. Unset means document. category requires version 1.3.0 or
+     * later.
+     */
+    segment_boundary?: 'category' | 'document' | null;
+  }
+
+  /**
+   * Advisory finding about split categories; the job still runs.
+   */
+  export interface Warning {
+    /**
+     * Names of the categories the warning concerns.
+     */
+    category_names: Array<string>;
+
+    /**
+     * Rule that produced the warning.
+     */
+    code: 'catch_all_category' | 'missing_description' | 'near_duplicate_description' | 'near_duplicate_name';
+
+    /**
+     * What is ambiguous and how to fix it.
+     */
+    message: string;
+  }
+}
+
 export interface SplitCreateParams {
   /**
    * Body param: File ID or parse job ID
@@ -983,6 +1165,22 @@ export interface SplitGetParams {
   project_id?: string | null;
 }
 
+export interface SplitGetCompletionParams {
+  /**
+   * How far along the job must be for the request to answer.
+   */
+  condition?: 'processing' | 'terminal';
+
+  organization_id?: string | null;
+
+  project_id?: string | null;
+
+  /**
+   * Longest time to hold the request, in seconds. The server may answer sooner.
+   */
+  timeout_seconds?: number | null;
+}
+
 export interface SplitDeleteParams {
   organization_id?: string | null;
 
@@ -1002,10 +1200,12 @@ export declare namespace Split {
     type SplitDeleteResponse as SplitDeleteResponse,
     type SplitCancelResponse as SplitCancelResponse,
     type SplitGetResponse as SplitGetResponse,
+    type SplitGetCompletionResponse as SplitGetCompletionResponse,
     type SplitListResponsesPaginatedCursor as SplitListResponsesPaginatedCursor,
     type SplitCreateParams as SplitCreateParams,
     type SplitListParams as SplitListParams,
     type SplitGetParams as SplitGetParams,
+    type SplitGetCompletionParams as SplitGetCompletionParams,
     type SplitDeleteParams as SplitDeleteParams,
     type SplitCancelParams as SplitCancelParams,
   };

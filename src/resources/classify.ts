@@ -5,7 +5,7 @@ import { APIPromise } from '../core/api-promise';
 import { PagePromise, PaginatedCursor, type PaginatedCursorParams } from '../core/pagination';
 import { RequestOptions } from '../internal/request-options';
 import { path } from '../internal/utils/path';
-import { pollUntilComplete, PollingOptions, DEFAULT_TIMEOUT } from '../core/polling';
+import { pollUntilComplete, longPollRequestOptions, PollingOptions, DEFAULT_TIMEOUT } from '../core/polling';
 
 export class Classify extends APIResource {
   /**
@@ -78,6 +78,34 @@ export class Classify extends APIResource {
     options?: RequestOptions,
   ): APIPromise<ClassifyGetResponse> {
     return this._client.get(path`/api/v2/classify/${jobID}`, { query, ...options });
+  }
+
+  /**
+   * Get a classify job once it reaches a status (long-polling).
+   *
+   * The request stays open until the job reaches `condition` or `timeout_seconds`
+   * passes, then returns the job as `GET /classify/{job_id}` does, `expand`
+   * included. `terminal` (the default) waits for COMPLETED, FAILED or CANCELLED;
+   * `running` returns once the job has started or finished.
+   *
+   * The `X-Wait-Outcome` header says why the request ended: `met` when the job
+   * reached the condition, `timeout` when the wait ended before the job got there
+   * (send the request again to keep waiting), and `skipped` when the server answered
+   * without waiting (pause a second or two before asking again).
+   *
+   * @example
+   * ```ts
+   * const response = await client.classify.getCompletion(
+   *   'job_id',
+   * );
+   * ```
+   */
+  getCompletion(
+    jobID: string,
+    query: ClassifyGetCompletionParams | null | undefined = {},
+    options?: RequestOptions,
+  ): APIPromise<ClassifyGetCompletionResponse> {
+    return this._client.get(path`/api/v2/classify/${jobID}/completion`, { query, ...options });
   }
 
   /**
@@ -160,6 +188,13 @@ export class Classify extends APIResource {
       return await this.get(jobID, query, requestOptions);
     };
 
+    const longPoll = async (hold: number): Promise<ClassifyGetResponse> => {
+      return await this._client.get(
+        path`/api/v2/classify/${jobID}/completion`,
+        longPollRequestOptions(hold, query, requestOptions),
+      );
+    };
+
     const isComplete = (job: ClassifyGetResponse): boolean => {
       return job.status === 'COMPLETED';
     };
@@ -176,13 +211,20 @@ export class Classify extends APIResource {
       return errorParts.join(' | ');
     };
 
-    return await pollUntilComplete(getStatus, isComplete, isError, getErrorMessage, {
-      pollingInterval,
-      maxInterval,
-      timeout: timeout || DEFAULT_TIMEOUT,
-      backoff,
-      verbose,
-    });
+    return await pollUntilComplete(
+      getStatus,
+      isComplete,
+      isError,
+      getErrorMessage,
+      {
+        pollingInterval,
+        maxInterval,
+        timeout: timeout || DEFAULT_TIMEOUT,
+        backoff,
+        verbose,
+      },
+      longPoll,
+    );
   }
 
   /**
@@ -877,6 +919,111 @@ export namespace ClassifyGetResponse {
   }
 }
 
+/**
+ * Response for a classify job.
+ */
+export interface ClassifyGetCompletionResponse {
+  /**
+   * Unique identifier
+   */
+  id: string;
+
+  /**
+   * Classify configuration used for this job
+   */
+  configuration: ClassifyConfiguration;
+
+  /**
+   * Whether the input was a file or parse job (FILE or PARSE_JOB)
+   */
+  document_input_type: 'file_id' | 'parse_job_id' | 'url';
+
+  /**
+   * ID of the input file or parse job
+   */
+  file_input: string;
+
+  /**
+   * Project this job belongs to
+   */
+  project_id: string;
+
+  /**
+   * Current job status: PENDING, RUNNING, COMPLETED, FAILED, or CANCELLED
+   */
+  status: 'CANCELLED' | 'COMPLETED' | 'FAILED' | 'PENDING' | 'RUNNING';
+
+  /**
+   * User who created this job
+   */
+  user_id: string;
+
+  /**
+   * Product configuration ID
+   */
+  configuration_id?: string | null;
+
+  /**
+   * Creation datetime
+   */
+  created_at?: string | null;
+
+  /**
+   * Error message if job failed
+   */
+  error_message?: string | null;
+
+  /**
+   * Associated parse job ID
+   */
+  parse_job_id?: string | null;
+
+  /**
+   * Result of classifying a document.
+   */
+  result?: ClassifyResult | null;
+
+  /**
+   * Idempotency key
+   */
+  transaction_id?: string | null;
+
+  /**
+   * Update datetime
+   */
+  updated_at?: string | null;
+
+  /**
+   * Usage recorded against a classify job.
+   *
+   * Classify bills through the parse job it runs on a file input, so that parse
+   * job's credits are the whole total. A job run on a parse job you created bills
+   * nothing of its own: `parse_credits` is null and `credits` is 0.
+   */
+  usage?: ClassifyGetCompletionResponse.Usage | null;
+}
+
+export namespace ClassifyGetCompletionResponse {
+  /**
+   * Usage recorded against a classify job.
+   *
+   * Classify bills through the parse job it runs on a file input, so that parse
+   * job's credits are the whole total. A job run on a parse job you created bills
+   * nothing of its own: `parse_credits` is null and `credits` is 0.
+   */
+  export interface Usage {
+    /**
+     * Total credits billed against this job. Null until billing has recorded it.
+     */
+    credits?: number | null;
+
+    /**
+     * Credits billed against the parse job Classify ran on the input file
+     */
+    parse_credits?: number | null;
+  }
+}
+
 export interface ClassifyCreateParams {
   /**
    * Query param
@@ -1048,6 +1195,27 @@ export interface ClassifyGetParams {
   project_id?: string | null;
 }
 
+export interface ClassifyGetCompletionParams {
+  /**
+   * How far along the job must be for the request to answer.
+   */
+  condition?: 'running' | 'terminal';
+
+  /**
+   * Additional fields to include: usage
+   */
+  expand?: Array<string>;
+
+  organization_id?: string | null;
+
+  project_id?: string | null;
+
+  /**
+   * Longest time to hold the request, in seconds. The server may answer sooner.
+   */
+  timeout_seconds?: number | null;
+}
+
 export interface ClassifyCancelParams {
   organization_id?: string | null;
 
@@ -1070,10 +1238,12 @@ export declare namespace Classify {
     type ClassifyDeleteResponse as ClassifyDeleteResponse,
     type ClassifyCancelResponse as ClassifyCancelResponse,
     type ClassifyGetResponse as ClassifyGetResponse,
+    type ClassifyGetCompletionResponse as ClassifyGetCompletionResponse,
     type ClassifyListResponsesPaginatedCursor as ClassifyListResponsesPaginatedCursor,
     type ClassifyCreateParams as ClassifyCreateParams,
     type ClassifyListParams as ClassifyListParams,
     type ClassifyGetParams as ClassifyGetParams,
+    type ClassifyGetCompletionParams as ClassifyGetCompletionParams,
     type ClassifyCancelParams as ClassifyCancelParams,
     type ClassifyDeleteParams as ClassifyDeleteParams,
   };

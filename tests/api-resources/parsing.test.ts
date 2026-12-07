@@ -76,6 +76,7 @@ describe('resource parsing', () => {
             output_tables_as_markdown: true,
           },
         },
+        max_rows_per_table: 50,
         save_output_pdf: true,
         spatial_text: {
           do_not_unroll_columns: true,
@@ -215,6 +216,37 @@ describe('resource parsing', () => {
           image_filenames: 'image_filenames',
           organization_id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
           project_id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
+        },
+        { path: '/_stainless_unknown_path' },
+      ),
+    ).rejects.toThrow(LlamaCloud.NotFoundError);
+  });
+
+  // Mock server tests are disabled
+  test.skip('getCompletion', async () => {
+    const responsePromise = client.parsing.getCompletion('job_id');
+    const rawResponse = await responsePromise.asResponse();
+    expect(rawResponse).toBeInstanceOf(Response);
+    const response = await responsePromise;
+    expect(response).not.toBeInstanceOf(Response);
+    const dataAndResponse = await responsePromise.withResponse();
+    expect(dataAndResponse.data).toBe(response);
+    expect(dataAndResponse.response).toBe(rawResponse);
+  });
+
+  // Mock server tests are disabled
+  test.skip('getCompletion: request options and params are passed correctly', async () => {
+    // ensure the request options are being passed correctly by passing an invalid HTTP method in order to cause an error
+    await expect(
+      client.parsing.getCompletion(
+        'job_id',
+        {
+          condition: 'running',
+          expand: ['string'],
+          image_filenames: 'image_filenames',
+          organization_id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
+          project_id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
+          timeout_seconds: 0,
         },
         { path: '/_stainless_unknown_path' },
       ),

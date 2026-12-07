@@ -8,7 +8,7 @@ import { RequestOptions } from '../internal/request-options';
 import { path } from '../internal/utils/path';
 import { type Uploadable } from '../core/uploads';
 import { multipartFormRequestOptions } from '../internal/uploads';
-import { pollUntilComplete, PollingOptions, DEFAULT_TIMEOUT } from '../core/polling';
+import { pollUntilComplete, longPollRequestOptions, PollingOptions, DEFAULT_TIMEOUT } from '../core/polling';
 
 export class Parsing extends APIResource {
   /**
@@ -89,6 +89,34 @@ export class Parsing extends APIResource {
     options?: RequestOptions,
   ): APIPromise<ParsingGetResponse> {
     return this._client.get(path`/api/v2/parse/${jobID}`, { query, ...options });
+  }
+
+  /**
+   * Retrieve a parse job once it reaches a status (long-polling).
+   *
+   * The request stays open until the job reaches `condition` or `timeout_seconds`
+   * passes, then returns the job as `GET /parse/{job_id}` does, `expand` included.
+   * `terminal` (the default) waits for COMPLETED, FAILED or CANCELLED; `running`
+   * returns once the job has started or finished.
+   *
+   * The `X-Wait-Outcome` header says why the request ended: `met` when the job
+   * reached the condition, `timeout` when the wait ended before the job got there
+   * (send the request again to keep waiting), and `skipped` when the server answered
+   * without waiting (pause a second or two before asking again).
+   *
+   * @example
+   * ```ts
+   * const response = await client.parsing.getCompletion(
+   *   'job_id',
+   * );
+   * ```
+   */
+  getCompletion(
+    jobID: string,
+    query: ParsingGetCompletionParams | null | undefined = {},
+    options?: RequestOptions,
+  ): APIPromise<ParsingGetCompletionResponse> {
+    return this._client.get(path`/api/v2/parse/${jobID}/completion`, { query, ...options });
   }
 
   /**
@@ -219,6 +247,13 @@ export class Parsing extends APIResource {
       return await this.get(jobID, query, requestOptions);
     };
 
+    const longPoll = async (hold: number): Promise<ParsingGetResponse> => {
+      return await this._client.get(
+        path`/api/v2/parse/${jobID}/completion`,
+        longPollRequestOptions(hold, query, requestOptions),
+      );
+    };
+
     const isComplete = (result: ParsingGetResponse): boolean => {
       return result.job.status === 'COMPLETED';
     };
@@ -235,13 +270,20 @@ export class Parsing extends APIResource {
       return errorParts.join(' | ');
     };
 
-    return await pollUntilComplete(getStatus, isComplete, isError, getErrorMessage, {
-      pollingInterval,
-      maxInterval,
-      timeout: timeout || DEFAULT_TIMEOUT,
-      backoff,
-      verbose,
-    });
+    return await pollUntilComplete(
+      getStatus,
+      isComplete,
+      isError,
+      getErrorMessage,
+      {
+        pollingInterval,
+        maxInterval,
+        timeout: timeout || DEFAULT_TIMEOUT,
+        backoff,
+        verbose,
+      },
+      longPoll,
+    );
   }
 
   /**
@@ -361,6 +403,12 @@ export interface BBox {
    * End index in the text
    */
   end_index?: number | null;
+
+  /**
+   * Filename of the saved layout image cut from this region; equals `filename` of an
+   * `images_content_metadata` entry.
+   */
+  image_filename?: string | null;
 
   /**
    * Label for the bounding box
@@ -597,9 +645,16 @@ export namespace FormField {
           span: Array<unknown>;
 
           /**
+           * Set to 'glyph_advances' when supplied glyph advances positioned every character
+           * box. An absent marker leaves the positioning method unknown. Older outputs can
+           * omit it, and joined words can combine glyph-positioned and interpolated boxes.
+           */
+          char_geometry?: 'glyph_advances' | null;
+
+          /**
            * Per-character grounding within the word, present when `granular_bboxes` includes
-           * 'char' (Agentic Plus only). Each box is an even split of the word box across the
-           * word's characters.
+           * 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+           * otherwise they divide the word box evenly.
            */
           chars?: Array<Word.Char> | null;
         }
@@ -677,9 +732,16 @@ export namespace FormField {
           span: Array<unknown>;
 
           /**
+           * Set to 'glyph_advances' when supplied glyph advances positioned every character
+           * box. An absent marker leaves the positioning method unknown. Older outputs can
+           * omit it, and joined words can combine glyph-positioned and interpolated boxes.
+           */
+          char_geometry?: 'glyph_advances' | null;
+
+          /**
            * Per-character grounding within the word, present when `granular_bboxes` includes
-           * 'char' (Agentic Plus only). Each box is an even split of the word box across the
-           * word's characters.
+           * 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+           * otherwise they divide the word box evenly.
            */
           chars?: Array<Word.Char> | null;
         }
@@ -757,9 +819,16 @@ export namespace FormField {
           span: Array<unknown>;
 
           /**
+           * Set to 'glyph_advances' when supplied glyph advances positioned every character
+           * box. An absent marker leaves the positioning method unknown. Older outputs can
+           * omit it, and joined words can combine glyph-positioned and interpolated boxes.
+           */
+          char_geometry?: 'glyph_advances' | null;
+
+          /**
            * Per-character grounding within the word, present when `granular_bboxes` includes
-           * 'char' (Agentic Plus only). Each box is an even split of the word box across the
-           * word's characters.
+           * 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+           * otherwise they divide the word box evenly.
            */
           chars?: Array<Word.Char> | null;
         }
@@ -940,9 +1009,16 @@ export namespace FormSection {
           span: Array<unknown>;
 
           /**
+           * Set to 'glyph_advances' when supplied glyph advances positioned every character
+           * box. An absent marker leaves the positioning method unknown. Older outputs can
+           * omit it, and joined words can combine glyph-positioned and interpolated boxes.
+           */
+          char_geometry?: 'glyph_advances' | null;
+
+          /**
            * Per-character grounding within the word, present when `granular_bboxes` includes
-           * 'char' (Agentic Plus only). Each box is an even split of the word box across the
-           * word's characters.
+           * 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+           * otherwise they divide the word box evenly.
            */
           chars?: Array<Word.Char> | null;
         }
@@ -1020,9 +1096,16 @@ export namespace FormSection {
           span: Array<unknown>;
 
           /**
+           * Set to 'glyph_advances' when supplied glyph advances positioned every character
+           * box. An absent marker leaves the positioning method unknown. Older outputs can
+           * omit it, and joined words can combine glyph-positioned and interpolated boxes.
+           */
+          char_geometry?: 'glyph_advances' | null;
+
+          /**
            * Per-character grounding within the word, present when `granular_bboxes` includes
-           * 'char' (Agentic Plus only). Each box is an even split of the word box across the
-           * word's characters.
+           * 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+           * otherwise they divide the word box evenly.
            */
           chars?: Array<Word.Char> | null;
         }
@@ -1186,9 +1269,16 @@ export namespace FormTable {
           span: Array<unknown>;
 
           /**
+           * Set to 'glyph_advances' when supplied glyph advances positioned every character
+           * box. An absent marker leaves the positioning method unknown. Older outputs can
+           * omit it, and joined words can combine glyph-positioned and interpolated boxes.
+           */
+          char_geometry?: 'glyph_advances' | null;
+
+          /**
            * Per-character grounding within the word, present when `granular_bboxes` includes
-           * 'char' (Agentic Plus only). Each box is an even split of the word box across the
-           * word's characters.
+           * 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+           * otherwise they divide the word box evenly.
            */
           chars?: Array<Word.Char> | null;
         }
@@ -1266,9 +1356,16 @@ export namespace FormTable {
           span: Array<unknown>;
 
           /**
+           * Set to 'glyph_advances' when supplied glyph advances positioned every character
+           * box. An absent marker leaves the positioning method unknown. Older outputs can
+           * omit it, and joined words can combine glyph-positioned and interpolated boxes.
+           */
+          char_geometry?: 'glyph_advances' | null;
+
+          /**
            * Per-character grounding within the word, present when `granular_bboxes` includes
-           * 'char' (Agentic Plus only). Each box is an even split of the word box across the
-           * word's characters.
+           * 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+           * otherwise they divide the word box evenly.
            */
           chars?: Array<Word.Char> | null;
         }
@@ -1346,9 +1443,16 @@ export namespace FormTable {
           span: Array<unknown>;
 
           /**
+           * Set to 'glyph_advances' when supplied glyph advances positioned every character
+           * box. An absent marker leaves the positioning method unknown. Older outputs can
+           * omit it, and joined words can combine glyph-positioned and interpolated boxes.
+           */
+          char_geometry?: 'glyph_advances' | null;
+
+          /**
            * Per-character grounding within the word, present when `granular_bboxes` includes
-           * 'char' (Agentic Plus only). Each box is an even split of the word box across the
-           * word's characters.
+           * 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+           * otherwise they divide the word box evenly.
            */
           chars?: Array<Word.Char> | null;
         }
@@ -1426,9 +1530,16 @@ export namespace FormTable {
           span: Array<unknown>;
 
           /**
+           * Set to 'glyph_advances' when supplied glyph advances positioned every character
+           * box. An absent marker leaves the positioning method unknown. Older outputs can
+           * omit it, and joined words can combine glyph-positioned and interpolated boxes.
+           */
+          char_geometry?: 'glyph_advances' | null;
+
+          /**
            * Per-character grounding within the word, present when `granular_bboxes` includes
-           * 'char' (Agentic Plus only). Each box is an even split of the word box across the
-           * word's characters.
+           * 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+           * otherwise they divide the word box evenly.
            */
           chars?: Array<Word.Char> | null;
         }
@@ -1572,9 +1683,16 @@ export namespace FormText {
           span: Array<unknown>;
 
           /**
+           * Set to 'glyph_advances' when supplied glyph advances positioned every character
+           * box. An absent marker leaves the positioning method unknown. Older outputs can
+           * omit it, and joined words can combine glyph-positioned and interpolated boxes.
+           */
+          char_geometry?: 'glyph_advances' | null;
+
+          /**
            * Per-character grounding within the word, present when `granular_bboxes` includes
-           * 'char' (Agentic Plus only). Each box is an even split of the word box across the
-           * word's characters.
+           * 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+           * otherwise they divide the word box evenly.
            */
           chars?: Array<Word.Char> | null;
         }
@@ -1652,9 +1770,16 @@ export namespace FormText {
           span: Array<unknown>;
 
           /**
+           * Set to 'glyph_advances' when supplied glyph advances positioned every character
+           * box. An absent marker leaves the positioning method unknown. Older outputs can
+           * omit it, and joined words can combine glyph-positioned and interpolated boxes.
+           */
+          char_geometry?: 'glyph_advances' | null;
+
+          /**
            * Per-character grounding within the word, present when `granular_bboxes` includes
-           * 'char' (Agentic Plus only). Each box is an even split of the word box across the
-           * word's characters.
+           * 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+           * otherwise they divide the word box evenly.
            */
           chars?: Array<Word.Char> | null;
         }
@@ -1732,9 +1857,16 @@ export namespace FormText {
           span: Array<unknown>;
 
           /**
+           * Set to 'glyph_advances' when supplied glyph advances positioned every character
+           * box. An absent marker leaves the positioning method unknown. Older outputs can
+           * omit it, and joined words can combine glyph-positioned and interpolated boxes.
+           */
+          char_geometry?: 'glyph_advances' | null;
+
+          /**
            * Per-character grounding within the word, present when `granular_bboxes` includes
-           * 'char' (Agentic Plus only). Each box is an even split of the word box across the
-           * word's characters.
+           * 'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+           * otherwise they divide the word box evenly.
            */
           chars?: Array<Word.Char> | null;
         }
@@ -2732,6 +2864,12 @@ export namespace ParsingGetResponse {
       content_type?: string | null;
 
       /**
+       * Layout class of the region a layout image was cut from: 'chart', 'table',
+       * 'image' or 'seal'. Null for other images.
+       */
+      label?: string | null;
+
+      /**
        * Presigned URL to download the image
        */
       presigned_url?: string | null;
@@ -2741,6 +2879,13 @@ export namespace ParsingGetResponse {
        * release.
        */
       size_bytes?: number | null;
+
+      /**
+       * Figure classes of the region a layout image was cut from, e.g. ['line_chart'] or
+       * ['logo']; empty when the region has no figure classification. Null for other
+       * images.
+       */
+      sublabels?: Array<string> | null;
     }
 
     export namespace Image {
@@ -2822,12 +2967,816 @@ export namespace ParsingGetResponse {
       success: true;
 
       /**
+       * Quality concerns about page content outside any table (e.g.
+       * struck_text_not_marked, page_rows_not_in_output); absent when none were found
+       */
+      parse_concerns?: Array<StructuredResultPage.ParseConcern> | null;
+
+      /**
        * Extracted revisions and comments on the page
        */
       revisions?: Array<StructuredResultPage.Revision> | null;
     }
 
     export namespace StructuredResultPage {
+      export interface ParseConcern {
+        /**
+         * Human-readable details about the concern
+         */
+        details: string;
+
+        /**
+         * Type of parse concern (e.g. header_value_type_mismatch,
+         * inconsistent_row_cell_count)
+         */
+        type: string;
+      }
+
+      /**
+       * One extracted document revision linked to page content.
+       */
+      export interface Revision {
+        /**
+         * Revision or comment content
+         */
+        content: string;
+
+        /**
+         * Bounding box of the printed revision balloon
+         */
+        revision_bbox: Revision.RevisionBbox;
+
+        /**
+         * Best available target text in the page content
+         */
+        target: string;
+
+        /**
+         * Union bounding box of the target spans
+         */
+        target_bbox: Revision.TargetBbox;
+
+        /**
+         * Type of revision
+         */
+        type: 'comment' | 'deleted' | 'formatted' | 'inserted' | 'moved_from' | 'moved_to';
+
+        /**
+         * Revision author, when available
+         */
+        author?: string | null;
+
+        /**
+         * Exclusive end offset in final page markdown
+         */
+        end_index?: number | null;
+
+        /**
+         * Inclusive start offset in final page markdown
+         */
+        start_index?: number | null;
+
+        /**
+         * Disconnected target spans, when present
+         */
+        target_spans?: Array<Revision.TargetSpan> | null;
+      }
+
+      export namespace Revision {
+        /**
+         * Bounding box of the printed revision balloon
+         */
+        export interface RevisionBbox {
+          /**
+           * Height of the bounding box
+           */
+          h: number;
+
+          /**
+           * Width of the bounding box
+           */
+          w: number;
+
+          /**
+           * X coordinate of the bounding box
+           */
+          x: number;
+
+          /**
+           * Y coordinate of the bounding box
+           */
+          y: number;
+        }
+
+        /**
+         * Union bounding box of the target spans
+         */
+        export interface TargetBbox {
+          /**
+           * Height of the bounding box
+           */
+          h: number;
+
+          /**
+           * Width of the bounding box
+           */
+          w: number;
+
+          /**
+           * X coordinate of the bounding box
+           */
+          x: number;
+
+          /**
+           * Y coordinate of the bounding box
+           */
+          y: number;
+        }
+
+        /**
+         * One contiguous target span linked to a document revision.
+         */
+        export interface TargetSpan {
+          /**
+           * Text covered by this target span
+           */
+          target: string;
+
+          /**
+           * Bounding box of this target span
+           */
+          target_bbox: TargetSpan.TargetBbox;
+
+          /**
+           * Exclusive end offset in final page markdown
+           */
+          end_index?: number | null;
+
+          /**
+           * Inclusive start offset in final page markdown
+           */
+          start_index?: number | null;
+        }
+
+        export namespace TargetSpan {
+          /**
+           * Bounding box of this target span
+           */
+          export interface TargetBbox {
+            /**
+             * Height of the bounding box
+             */
+            h: number;
+
+            /**
+             * Width of the bounding box
+             */
+            w: number;
+
+            /**
+             * X coordinate of the bounding box
+             */
+            x: number;
+
+            /**
+             * Y coordinate of the bounding box
+             */
+            y: number;
+          }
+        }
+      }
+    }
+
+    export interface FailedStructuredPage {
+      /**
+       * Error message describing the failure
+       */
+      error: string;
+
+      /**
+       * Page number of the document
+       */
+      page_number: number;
+
+      /**
+       * Failure indicator
+       */
+      success: false;
+    }
+  }
+
+  /**
+   * Markdown result (if requested)
+   */
+  export interface Markdown {
+    /**
+     * List of markdown pages or failed page entries
+     */
+    pages: Array<Markdown.MarkdownResultPage | Markdown.FailedMarkdownPage>;
+  }
+
+  export namespace Markdown {
+    export interface MarkdownResultPage {
+      /**
+       * Markdown content of the page
+       */
+      markdown: string;
+
+      /**
+       * Page number of the document
+       */
+      page_number: number;
+
+      /**
+       * Success indicator
+       */
+      success: true;
+
+      /**
+       * Footer of the page in markdown
+       */
+      footer?: string | null;
+
+      /**
+       * Header of the page in markdown
+       */
+      header?: string | null;
+
+      /**
+       * Printed line numbers linked to final page markdown
+       */
+      line_numbers?: Array<MarkdownResultPage.LineNumber> | null;
+    }
+
+    export namespace MarkdownResultPage {
+      /**
+       * Source line number linked to final page markdown.
+       */
+      export interface LineNumber {
+        /**
+         * Zero-based exclusive UTF-16 code-unit offset in final page markdown
+         */
+        end_index: number;
+
+        /**
+         * Printed source line number
+         */
+        line_number: string;
+
+        /**
+         * Zero-based inclusive UTF-16 code-unit offset in final page markdown
+         */
+        start_index: number;
+      }
+    }
+
+    export interface FailedMarkdownPage {
+      /**
+       * Error message describing the failure
+       */
+      error: string;
+
+      /**
+       * Page number of the document
+       */
+      page_number: number;
+
+      /**
+       * Failure indicator
+       */
+      success: false;
+    }
+  }
+
+  /**
+   * Result containing metadata (page level and general) for the parsed document.
+   */
+  export interface Metadata {
+    /**
+     * List of page metadata entries
+     */
+    pages: Array<Metadata.Page>;
+
+    /**
+     * Document-level metadata information.
+     */
+    document?: Metadata.Document | null;
+  }
+
+  export namespace Metadata {
+    /**
+     * Page-level metadata including confidence scores and presentation-specific data.
+     */
+    export interface Page {
+      /**
+       * Page number of the document
+       */
+      page_number: number;
+
+      /**
+       * Confidence score for the page parsing (0-1)
+       */
+      confidence?: number | null;
+
+      /**
+       * Whether cost-optimized parsing was used for the page
+       */
+      cost_optimized?: boolean | null;
+
+      /**
+       * Original orientation angle of the page in degrees
+       */
+      original_orientation_angle?: number | null;
+
+      /**
+       * Printed page number as it appears in the document
+       */
+      printed_page_number?: string | null;
+
+      /**
+       * Section name from presentation slides
+       */
+      slide_section_name?: string | null;
+
+      /**
+       * Speaker notes from presentation slides
+       */
+      speaker_notes?: string | null;
+
+      /**
+       * Whether auto mode was triggered for the page
+       */
+      triggered_auto_mode?: boolean | null;
+
+      /**
+       * Watermark text detected on the page (e.g., 'CONFIDENTIAL'). Only reported on
+       * version 2026-09-28 or later of the cost_effective, agentic, and agentic_plus
+       * tiers
+       */
+      watermark?: string | null;
+    }
+
+    /**
+     * Document-level metadata information.
+     */
+    export interface Document {
+      /**
+       * Mean confidence score across pages scored by the high-effort confidence judge
+       * (0-1)
+       */
+      confidence?: number | null;
+
+      /**
+       * Coverage and worst-page details for document confidence.
+       */
+      confidence_breakdown?: Document.ConfidenceBreakdown | null;
+    }
+
+    export namespace Document {
+      /**
+       * Coverage and worst-page details for document confidence.
+       */
+      export interface ConfidenceBreakdown {
+        /**
+         * Lowest confidence score among pages scored by the high-effort confidence judge
+         */
+        min_page_score: number;
+
+        /**
+         * Number of pages successfully scored by the high-effort confidence judge
+         */
+        scored_pages: number;
+
+        /**
+         * Total number of pages in the parsed document
+         */
+        total_pages: number;
+      }
+    }
+  }
+
+  /**
+   * Metadata about a specific result type stored in S3.
+   */
+  export interface ResultContentMetadata {
+    /**
+     * Size of the result file in bytes
+     */
+    size_bytes: number;
+
+    /**
+     * Whether the result file exists in S3
+     */
+    exists?: boolean;
+
+    /**
+     * Presigned URL to download the result file
+     */
+    presigned_url?: string | null;
+  }
+
+  /**
+   * Plain text result (if requested)
+   */
+  export interface Text {
+    /**
+     * List of text pages
+     */
+    pages: Array<Text.Page>;
+  }
+
+  export namespace Text {
+    export interface Page {
+      /**
+       * Page number of the document
+       */
+      page_number: number;
+
+      /**
+       * Plain text content of the page
+       */
+      text: string;
+    }
+  }
+}
+
+/**
+ * Parse result response with job status and optional content or metadata.
+ *
+ * The job field is always included. Other fields are included based on expand
+ * parameters.
+ */
+export interface ParsingGetCompletionResponse {
+  /**
+   * Parse job status and metadata
+   */
+  job: ParsingGetCompletionResponse.Job;
+
+  /**
+   * Beta: per-page form analysis results; node types the calling SDK predates are
+   * left out.
+   */
+  forms?: ParsingGetCompletionResponse.Forms | null;
+
+  /**
+   * Metadata for all extracted images.
+   */
+  images_content_metadata?: ParsingGetCompletionResponse.ImagesContentMetadata | null;
+
+  /**
+   * Structured JSON result (if requested)
+   */
+  items?: ParsingGetCompletionResponse.Items | null;
+
+  /**
+   * Job execution metadata (if requested)
+   */
+  job_metadata?: { [key: string]: unknown } | null;
+
+  /**
+   * Markdown result (if requested)
+   */
+  markdown?: ParsingGetCompletionResponse.Markdown | null;
+
+  /**
+   * Full raw markdown content (if requested)
+   */
+  markdown_full?: string | null;
+
+  /**
+   * Result containing metadata (page level and general) for the parsed document.
+   */
+  metadata?: ParsingGetCompletionResponse.Metadata | null;
+
+  raw_parameters?: { [key: string]: unknown } | null;
+
+  /**
+   * Metadata including size, existence, and presigned URLs for result files
+   */
+  result_content_metadata?: { [key: string]: ParsingGetCompletionResponse.ResultContentMetadata } | null;
+
+  /**
+   * Plain text result (if requested)
+   */
+  text?: ParsingGetCompletionResponse.Text | null;
+
+  /**
+   * Full raw text content (if requested)
+   */
+  text_full?: string | null;
+}
+
+export namespace ParsingGetCompletionResponse {
+  /**
+   * Parse job status and metadata
+   */
+  export interface Job {
+    /**
+     * Unique parse job identifier
+     */
+    id: string;
+
+    /**
+     * Project this job belongs to
+     */
+    project_id: string;
+
+    /**
+     * Current job status: PENDING, RUNNING, COMPLETED, FAILED, or CANCELLED
+     */
+    status: 'CANCELLED' | 'COMPLETED' | 'FAILED' | 'PENDING' | 'RUNNING';
+
+    /**
+     * Creation datetime
+     */
+    created_at?: string | null;
+
+    /**
+     * Error details when status is FAILED
+     */
+    error_message?: string | null;
+
+    /**
+     * Optional display name for this parse job
+     */
+    name?: string | null;
+
+    /**
+     * Parsing tier used for this job
+     */
+    tier?: string | null;
+
+    /**
+     * Update datetime
+     */
+    updated_at?: string | null;
+
+    /**
+     * Usage recorded against a job.
+     */
+    usage?: Job.Usage | null;
+
+    /**
+     * Key/value tags associated with this job.
+     */
+    user_metadata?: { [key: string]: string } | null;
+  }
+
+  export namespace Job {
+    /**
+     * Usage recorded against a job.
+     */
+    export interface Usage {
+      /**
+       * Total credits billed against this job. Null until billing has recorded it.
+       */
+      credits?: number | null;
+    }
+  }
+
+  /**
+   * Beta: per-page form analysis results; node types the calling SDK predates are
+   * left out.
+   */
+  export interface Forms {
+    /**
+     * List of form pages or failed page entries
+     */
+    pages: Array<Forms.FormsResultPage | Forms.FailedFormsPage>;
+  }
+
+  export namespace Forms {
+    /**
+     * Forms found on one page. Pages without form content have an empty forms list.
+     */
+    export interface FormsResultPage {
+      /**
+       * Forms detected on the page
+       */
+      forms: Array<ParsingAPI.Form>;
+
+      /**
+       * Page number of the document
+       */
+      page_number: number;
+
+      /**
+       * Success indicator
+       */
+      success: true;
+
+      /**
+       * Form types detected on the page (e.g. 'w2', 'other'), or null if not a form
+       */
+      detected_form_types?: Array<string> | null;
+
+      /**
+       * Height of the page in points
+       */
+      page_height?: number | null;
+
+      /**
+       * Width of the page in points
+       */
+      page_width?: number | null;
+    }
+
+    /**
+     * A page whose processing failed.
+     */
+    export interface FailedFormsPage {
+      /**
+       * Error message describing the failure
+       */
+      error: string;
+
+      /**
+       * Page number of the document
+       */
+      page_number: number;
+
+      /**
+       * Failure indicator
+       */
+      success: false;
+    }
+  }
+
+  /**
+   * Metadata for all extracted images.
+   */
+  export interface ImagesContentMetadata {
+    /**
+     * List of image metadata with presigned URLs
+     */
+    images: Array<ImagesContentMetadata.Image>;
+
+    /**
+     * Total number of extracted images
+     */
+    total_count: number;
+  }
+
+  export namespace ImagesContentMetadata {
+    /**
+     * Metadata for a single extracted image.
+     */
+    export interface Image {
+      /**
+       * Image filename (e.g., 'image_0.png')
+       */
+      filename: string;
+
+      /**
+       * Index of the image in the extraction order
+       */
+      index: number;
+
+      /**
+       * Bounding box for an image on its page.
+       */
+      bbox?: Image.Bbox | null;
+
+      /**
+       * Image category: 'screenshot' (full page), 'embedded' (images in document), or
+       * 'layout' (cropped from layout detection)
+       */
+      category?: 'embedded' | 'layout' | 'screenshot' | null;
+
+      /**
+       * MIME type of the image
+       */
+      content_type?: string | null;
+
+      /**
+       * Layout class of the region a layout image was cut from: 'chart', 'table',
+       * 'image' or 'seal'. Null for other images.
+       */
+      label?: string | null;
+
+      /**
+       * Presigned URL to download the image
+       */
+      presigned_url?: string | null;
+
+      /**
+       * @deprecated Deprecated: always returns None. Will be removed in a future
+       * release.
+       */
+      size_bytes?: number | null;
+
+      /**
+       * Figure classes of the region a layout image was cut from, e.g. ['line_chart'] or
+       * ['logo']; empty when the region has no figure classification. Null for other
+       * images.
+       */
+      sublabels?: Array<string> | null;
+    }
+
+    export namespace Image {
+      /**
+       * Bounding box for an image on its page.
+       */
+      export interface Bbox {
+        /**
+         * Height of the bounding box
+         */
+        h: number;
+
+        /**
+         * Width of the bounding box
+         */
+        w: number;
+
+        /**
+         * X coordinate of the bounding box
+         */
+        x: number;
+
+        /**
+         * Y coordinate of the bounding box
+         */
+        y: number;
+      }
+    }
+  }
+
+  /**
+   * Structured JSON result (if requested)
+   */
+  export interface Items {
+    /**
+     * List of structured pages or failed page entries
+     */
+    pages: Array<Items.StructuredResultPage | Items.FailedStructuredPage>;
+  }
+
+  export namespace Items {
+    /**
+     * Successfully parsed page in structured items output.
+     */
+    export interface StructuredResultPage {
+      /**
+       * List of structured items on the page
+       */
+      items: Array<
+        | ParsingAPI.CodeItem
+        | ParsingAPI.FooterItem
+        | ParsingAPI.HeaderItem
+        | ParsingAPI.HeadingItem
+        | ParsingAPI.ImageItem
+        | ParsingAPI.LinkItem
+        | ParsingAPI.ListItem
+        | ParsingAPI.TableItem
+        | ParsingAPI.TextItem
+      >;
+
+      /**
+       * Height of the page in points
+       */
+      page_height: number;
+
+      /**
+       * Page number of the document
+       */
+      page_number: number;
+
+      /**
+       * Width of the page in points
+       */
+      page_width: number;
+
+      /**
+       * Success indicator
+       */
+      success: true;
+
+      /**
+       * Quality concerns about page content outside any table (e.g.
+       * struck_text_not_marked, page_rows_not_in_output); absent when none were found
+       */
+      parse_concerns?: Array<StructuredResultPage.ParseConcern> | null;
+
+      /**
+       * Extracted revisions and comments on the page
+       */
+      revisions?: Array<StructuredResultPage.Revision> | null;
+    }
+
+    export namespace StructuredResultPage {
+      export interface ParseConcern {
+        /**
+         * Human-readable details about the concern
+         */
+        details: string;
+
+        /**
+         * Type of parse concern (e.g. header_value_type_mismatch,
+         * inconsistent_row_cell_count)
+         */
+        type: string;
+      }
+
       /**
        * One extracted document revision linked to page content.
        */
@@ -3244,6 +4193,9 @@ export interface ParsingListVersionsResponse {
    * Versions for the agentic tier
    */
   agentic: Array<
+    | '2026-12-01'
+    | '2026-11-30'
+    | '2026-11-22'
     | '2026-11-09'
     | '2026-11-05'
     | '2026-10-30'
@@ -3304,6 +4256,9 @@ export interface ParsingListVersionsResponse {
    * Versions for the agentic_plus tier
    */
   agentic_plus: Array<
+    | '2026-11-30'
+    | '2026-11-27'
+    | '2026-11-26'
     | '2026-11-19'
     | '2026-11-18'
     | '2026-11-17'
@@ -3364,6 +4319,10 @@ export interface ParsingListVersionsResponse {
    * Versions for the cost_effective tier
    */
   cost_effective: Array<
+    | '2026-12-01'
+    | '2026-11-30'
+    | '2026-11-24'
+    | '2026-11-22'
     | '2026-11-09'
     | '2026-11-05'
     | '2026-10-30'
@@ -3388,7 +4347,7 @@ export interface ParsingListVersionsResponse {
   /**
    * Versions for the fast tier
    */
-  fast: Array<'2026-11-12' | '2026-06-15' | '2025-12-11'>;
+  fast: Array<'2026-11-30' | '2026-11-12' | '2026-06-15' | '2025-12-11'>;
 
   /**
    * Version `latest` currently resolves to, per tier
@@ -3437,14 +4396,14 @@ export interface ParsingCreateParams {
    *
    * Current `latest` by tier:
    *
-   * - `fast`: `2026-11-12`
-   * - `cost_effective`: `2026-11-09`
-   * - `agentic`: `2026-11-09`
-   * - `agentic_plus`: `2026-11-19`
+   * - `fast`: `2026-11-30`
+   * - `cost_effective`: `2026-12-01`
+   * - `agentic`: `2026-12-01`
+   * - `agentic_plus`: `2026-11-30`
    *
    * Full list: `GET /api/v2/parse/versions`.
    */
-  version: 'latest' | '2026-11-19' | '2026-11-12' | '2026-11-09' | (string & {});
+  version: 'latest' | '2026-12-01' | '2026-11-30' | (string & {});
 
   /**
    * Query param
@@ -3774,6 +4733,13 @@ export namespace ParsingCreateParams {
      * Markdown formatting options including table styles and link annotations
      */
     markdown?: OutputOptions.Markdown;
+
+    /**
+     * Most rows in one table of a sheet, its repeated header row included. A longer
+     * sheet comes back split across consecutive pages, each starting with the sheet's
+     * first row as its header. Applies to spreadsheet inputs (CSV, TSV, XLSX)
+     */
+    max_rows_per_table?: number | null;
 
     /**
      * Save a PDF copy of the parsed document, retrievable via
@@ -4348,14 +5314,14 @@ export namespace ParsingCreateParams {
          *
          * Current `latest` by tier:
          *
-         * - `fast`: `2026-11-12`
-         * - `cost_effective`: `2026-11-09`
-         * - `agentic`: `2026-11-09`
-         * - `agentic_plus`: `2026-11-19`
+         * - `fast`: `2026-11-30`
+         * - `cost_effective`: `2026-12-01`
+         * - `agentic`: `2026-12-01`
+         * - `agentic_plus`: `2026-11-30`
          *
          * Full list: `GET /api/v2/parse/versions`.
          */
-        version?: 'latest' | '2026-11-19' | '2026-11-12' | '2026-11-09' | (string & {}) | null;
+        version?: 'latest' | '2026-12-01' | '2026-11-30' | (string & {}) | null;
       }
 
       export namespace ParsingConf {
@@ -4550,6 +5516,36 @@ export interface ParsingGetParams {
   project_id?: string | null;
 }
 
+export interface ParsingGetCompletionParams {
+  /**
+   * How far along the job must be for the request to answer.
+   */
+  condition?: 'running' | 'terminal';
+
+  /**
+   * Fields to include: text, markdown, items, metadata, forms, job_metadata, usage,
+   * text_content_metadata, markdown_content_metadata, items_content_metadata,
+   * metadata_content_metadata, forms_content_metadata, raw_words_content_metadata,
+   * xlsx_content_metadata, output_pdf_content_metadata, images_content_metadata.
+   * Metadata fields include presigned URLs.
+   */
+  expand?: Array<string>;
+
+  /**
+   * Filter to specific image filenames (optional). Example: image_0.png,image_1.jpg
+   */
+  image_filenames?: string | null;
+
+  organization_id?: string | null;
+
+  project_id?: string | null;
+
+  /**
+   * Longest time to hold the request, in seconds. The server may answer sooner.
+   */
+  timeout_seconds?: number | null;
+}
+
 export interface ParsingListParams extends PaginatedCursorParams {
   /**
    * Include items created at or after this timestamp (inclusive)
@@ -4619,10 +5615,12 @@ export declare namespace Parsing {
     type ParsingDeleteResponse as ParsingDeleteResponse,
     type ParsingCancelResponse as ParsingCancelResponse,
     type ParsingGetResponse as ParsingGetResponse,
+    type ParsingGetCompletionResponse as ParsingGetCompletionResponse,
     type ParsingListVersionsResponse as ParsingListVersionsResponse,
     type ParsingListResponsesPaginatedCursor as ParsingListResponsesPaginatedCursor,
     type ParsingCreateParams as ParsingCreateParams,
     type ParsingGetParams as ParsingGetParams,
+    type ParsingGetCompletionParams as ParsingGetCompletionParams,
     type ParsingListParams as ParsingListParams,
     type ParsingCancelParams as ParsingCancelParams,
     type ParsingDeleteParams as ParsingDeleteParams,
