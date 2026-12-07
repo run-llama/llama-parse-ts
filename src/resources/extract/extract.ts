@@ -110,6 +110,34 @@ export class Extract extends APIResource {
   }
 
   /**
+   * Get an extraction job once it reaches a status (long-polling).
+   *
+   * The request stays open until the job reaches `condition` or `timeout_seconds`
+   * passes, then returns the job as `GET /extract/{job_id}` does, `expand` included.
+   * `terminal` (the default) waits for COMPLETED, FAILED or CANCELLED; `running`
+   * returns once the job has started or finished.
+   *
+   * The `X-Wait-Outcome` header says why the request ended: `met` when the job
+   * reached the condition, `timeout` when the wait ended before the job got there
+   * (send the request again to keep waiting), and `skipped` when the server answered
+   * without waiting (pause a second or two before asking again).
+   *
+   * @example
+   * ```ts
+   * const extractV2Job = await client.extract.getCompletion(
+   *   'job_id',
+   * );
+   * ```
+   */
+  getCompletion(
+    jobID: string,
+    query: ExtractGetCompletionParams | null | undefined = {},
+    options?: RequestOptions,
+  ): APIPromise<ExtractV2Job> {
+    return this._client.get(path`/api/v2/extract/${jobID}/completion`, { query, ...options });
+  }
+
+  /**
    * Delete an extraction job and its results. A non-terminal job is refused; cancel
    * it first, or pass force=true to delete a job whose workflow is gone.
    *
@@ -985,6 +1013,27 @@ export interface ExtractGetParams {
   project_id?: string | null;
 }
 
+export interface ExtractGetCompletionParams {
+  /**
+   * How far along the job must be for the request to answer.
+   */
+  condition?: 'running' | 'terminal';
+
+  /**
+   * Additional fields to include: configuration, extract_metadata, usage
+   */
+  expand?: Array<string>;
+
+  organization_id?: string | null;
+
+  project_id?: string | null;
+
+  /**
+   * Longest time to hold the request, in seconds. The server may answer sooner.
+   */
+  timeout_seconds?: number | null;
+}
+
 export interface ExtractDeleteParams {
   force?: boolean;
 
@@ -1061,6 +1110,7 @@ export declare namespace Extract {
     type ExtractCreateParams as ExtractCreateParams,
     type ExtractListParams as ExtractListParams,
     type ExtractGetParams as ExtractGetParams,
+    type ExtractGetCompletionParams as ExtractGetCompletionParams,
     type ExtractDeleteParams as ExtractDeleteParams,
     type ExtractCancelParams as ExtractCancelParams,
     type ExtractValidateSchemaParams as ExtractValidateSchemaParams,

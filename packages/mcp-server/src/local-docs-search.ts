@@ -543,6 +543,62 @@ const EMBEDDED_METHODS: MethodEntry[] = [
     },
   },
   {
+    name: 'get_completion',
+    endpoint: '/api/v1/split/jobs/{split_job_id}/completion',
+    httpMethod: 'get',
+    summary: 'Get Split Job Completion',
+    description:
+      'Get a split job once it reaches a status (long-polling).\n\nThe request stays open until the job reaches `condition` or `timeout_seconds` passes, then returns the job as `GET /split/jobs/{split_job_id}` does. `terminal` (the default) waits for completed, failed or cancelled; `processing` returns once the job has started or finished.\n\nThe `X-Wait-Outcome` header says why the request ended: `met` when the job reached the condition, `timeout` when the wait ended before the job got there (send the request again to keep waiting), and `skipped` when the server answered without waiting (pause a second or two before asking again).',
+    stainlessPath: '(resource) split > (method) get_completion',
+    qualified: 'client.split.getCompletion',
+    params: [
+      'split_job_id: string;',
+      "condition?: 'processing' | 'terminal';",
+      'organization_id?: string;',
+      'project_id?: string;',
+      'timeout_seconds?: number;',
+    ],
+    response:
+      "{ id: string; categories: { name: string; description?: string; }[]; document_input_type: 'file_id' | 'parse_job_id' | 'url'; file_input: string; project_id: string; status: string; user_id: string; version: string; configuration_id?: string; created_at?: string; error_message?: string; parse_config_id?: string; parse_tier?: string; result?: { segments: split_segment_response[]; }; splitting_strategy?: { allow_uncategorized?: 'forbid' | 'include' | 'omit'; custom_instructions?: string; min_pages_per_split?: number; segment_boundary?: 'category' | 'document'; }; target_pages?: string; transaction_id?: string; updated_at?: string; warnings?: { category_names: string[]; code: 'catch_all_category' | 'missing_description' | 'near_duplicate_description' | 'near_duplicate_name'; message: string; }[]; }",
+    markdown:
+      "## get_completion\n\n`client.split.getCompletion(split_job_id: string, condition?: 'processing' | 'terminal', organization_id?: string, project_id?: string, timeout_seconds?: number): { id: string; categories: split_category[]; document_input_type: 'file_id' | 'parse_job_id' | 'url'; file_input: string; project_id: string; status: string; user_id: string; version: string; configuration_id?: string; created_at?: string; error_message?: string; parse_config_id?: string; parse_tier?: string; result?: split_result_response; splitting_strategy?: object; target_pages?: string; transaction_id?: string; updated_at?: string; warnings?: object[]; }`\n\n**get** `/api/v1/split/jobs/{split_job_id}/completion`\n\nGet a split job once it reaches a status (long-polling).\n\nThe request stays open until the job reaches `condition` or `timeout_seconds` passes, then returns the job as `GET /split/jobs/{split_job_id}` does. `terminal` (the default) waits for completed, failed or cancelled; `processing` returns once the job has started or finished.\n\nThe `X-Wait-Outcome` header says why the request ended: `met` when the job reached the condition, `timeout` when the wait ended before the job got there (send the request again to keep waiting), and `skipped` when the server answered without waiting (pause a second or two before asking again).\n\n### Parameters\n\n- `split_job_id: string`\n\n- `condition?: 'processing' | 'terminal'`\n  How far along the job must be for the request to answer.\n\n- `organization_id?: string`\n\n- `project_id?: string`\n\n- `timeout_seconds?: number`\n  Longest time to hold the request, in seconds. The server may answer sooner.\n\n### Returns\n\n- `{ id: string; categories: { name: string; description?: string; }[]; document_input_type: 'file_id' | 'parse_job_id' | 'url'; file_input: string; project_id: string; status: string; user_id: string; version: string; configuration_id?: string; created_at?: string; error_message?: string; parse_config_id?: string; parse_tier?: string; result?: { segments: split_segment_response[]; }; splitting_strategy?: { allow_uncategorized?: 'forbid' | 'include' | 'omit'; custom_instructions?: string; min_pages_per_split?: number; segment_boundary?: 'category' | 'document'; }; target_pages?: string; transaction_id?: string; updated_at?: string; warnings?: { category_names: string[]; code: 'catch_all_category' | 'missing_description' | 'near_duplicate_description' | 'near_duplicate_name'; message: string; }[]; }`\n  A split job.\n\n  - `id: string`\n  - `categories: { name: string; description?: string; }[]`\n  - `document_input_type: 'file_id' | 'parse_job_id' | 'url'`\n  - `file_input: string`\n  - `project_id: string`\n  - `status: string`\n  - `user_id: string`\n  - `version: string`\n  - `configuration_id?: string`\n  - `created_at?: string`\n  - `error_message?: string`\n  - `parse_config_id?: string`\n  - `parse_tier?: string`\n  - `result?: { segments: { category: string; confidence_category: string; pages: number[]; }[]; }`\n  - `splitting_strategy?: { allow_uncategorized?: 'forbid' | 'include' | 'omit'; custom_instructions?: string; min_pages_per_split?: number; segment_boundary?: 'category' | 'document'; }`\n  - `target_pages?: string`\n  - `transaction_id?: string`\n  - `updated_at?: string`\n  - `warnings?: { category_names: string[]; code: 'catch_all_category' | 'missing_description' | 'near_duplicate_description' | 'near_duplicate_name'; message: string; }[]`\n\n### Example\n\n```typescript\nimport LlamaCloud from '@llamaindex/llama-cloud';\n\nconst client = new LlamaCloud();\n\nconst response = await client.split.getCompletion('split_job_id');\n\nconsole.log(response);\n```",
+    perLanguage: {
+      python: {
+        method: 'split.get_completion',
+        example:
+          'import os\nfrom llama_cloud import LlamaCloud\n\nclient = LlamaCloud(\n    api_key=os.environ.get("LLAMA_CLOUD_API_KEY"),  # This is the default and can be omitted\n)\nresponse = client.split.get_completion(\n    split_job_id="split_job_id",\n)\nprint(response.id)',
+      },
+      go: {
+        method: 'client.Split.GetCompletion',
+        example:
+          'package main\n\nimport (\n\t"context"\n\t"fmt"\n\n\t"github.com/run-llama/llama-parse-go"\n\t"github.com/run-llama/llama-parse-go/option"\n)\n\nfunc main() {\n\tclient := llamacloud.NewClient(\n\t\toption.WithAPIKey("My API Key"),\n\t)\n\tresponse, err := client.Split.GetCompletion(\n\t\tcontext.TODO(),\n\t\t"split_job_id",\n\t\tllamacloud.SplitGetCompletionParams{},\n\t)\n\tif err != nil {\n\t\tpanic(err.Error())\n\t}\n\tfmt.Printf("%+v\\n", response.ID)\n}\n',
+      },
+      java: {
+        method: 'split().getCompletion',
+        example:
+          'package ai.llamaindex.llamacloud.example;\n\nimport ai.llamaindex.llamacloud.client.LlamaCloudClient;\nimport ai.llamaindex.llamacloud.client.okhttp.LlamaCloudOkHttpClient;\nimport ai.llamaindex.llamacloud.models.split.SplitGetCompletionParams;\nimport ai.llamaindex.llamacloud.models.split.SplitGetCompletionResponse;\n\npublic final class Main {\n    private Main() {}\n\n    public static void main(String[] args) {\n        LlamaCloudClient client = LlamaCloudOkHttpClient.fromEnv();\n\n        SplitGetCompletionResponse response = client.split().getCompletion("split_job_id");\n    }\n}',
+      },
+      csharp: {
+        method: 'Split.GetCompletion',
+        example:
+          'SplitGetCompletionParams parameters = new() { SplitJobID = "split_job_id" };\n\nvar response = await client.Split.GetCompletion(parameters);\n\nConsole.WriteLine(response);',
+      },
+      typescript: {
+        method: 'client.split.getCompletion',
+        example:
+          "import LlamaCloud from '@llamaindex/llama-cloud';\n\nconst client = new LlamaCloud({\n  apiKey: process.env['LLAMA_CLOUD_API_KEY'], // This is the default and can be omitted\n});\n\nconst response = await client.split.getCompletion('split_job_id');\n\nconsole.log(response.id);",
+      },
+      http: {
+        example:
+          'curl https://api.cloud.llamaindex.ai/api/v1/split/jobs/$SPLIT_JOB_ID/completion \\\n    -H "Authorization: Bearer $LLAMA_CLOUD_API_KEY"',
+      },
+      cli: {
+        method: 'split get_completion',
+        example: "llp split get-completion \\\n  --api-key 'My API Key' \\\n  --split-job-id split_job_id",
+      },
+    },
+  },
+  {
     name: 'delete',
     endpoint: '/api/v1/split/jobs/{split_job_id}',
     httpMethod: 'delete',
@@ -766,6 +822,64 @@ const EMBEDDED_METHODS: MethodEntry[] = [
       cli: {
         method: 'parsing get',
         example: "llp parsing get \\\n  --api-key 'My API Key' \\\n  --job-id job_id",
+      },
+    },
+  },
+  {
+    name: 'get_completion',
+    endpoint: '/api/v2/parse/{job_id}/completion',
+    httpMethod: 'get',
+    summary: 'Get Parse Job Completion',
+    description:
+      'Retrieve a parse job once it reaches a status (long-polling).\n\nThe request stays open until the job reaches `condition` or `timeout_seconds` passes, then returns the job as `GET /parse/{job_id}` does, `expand` included. `terminal` (the default) waits for COMPLETED, FAILED or CANCELLED; `running` returns once the job has started or finished.\n\nThe `X-Wait-Outcome` header says why the request ended: `met` when the job reached the condition, `timeout` when the wait ended before the job got there (send the request again to keep waiting), and `skipped` when the server answered without waiting (pause a second or two before asking again).',
+    stainlessPath: '(resource) parsing > (method) get_completion',
+    qualified: 'client.parsing.getCompletion',
+    params: [
+      'job_id: string;',
+      "condition?: 'running' | 'terminal';",
+      'expand?: string[];',
+      'image_filenames?: string;',
+      'organization_id?: string;',
+      'project_id?: string;',
+      'timeout_seconds?: number;',
+    ],
+    response:
+      "{ job: { id: string; project_id: string; status: 'CANCELLED' | 'COMPLETED' | 'FAILED' | 'PENDING' | 'RUNNING'; created_at?: string; error_message?: string; name?: string; tier?: string; updated_at?: string; usage?: object; user_metadata?: object; }; forms?: { pages: object | object[]; }; images_content_metadata?: { images: object[]; total_count: number; }; items?: { pages: object | object[]; }; job_metadata?: object; markdown?: { pages: object | object[]; }; markdown_full?: string; metadata?: { pages: object[]; document?: object; }; raw_parameters?: object; result_content_metadata?: object; text?: { pages: object[]; }; text_full?: string; }",
+    markdown:
+      "## get_completion\n\n`client.parsing.getCompletion(job_id: string, condition?: 'running' | 'terminal', expand?: string[], image_filenames?: string, organization_id?: string, project_id?: string, timeout_seconds?: number): { job: object; forms?: object; images_content_metadata?: object; items?: object; job_metadata?: object; markdown?: object; markdown_full?: string; metadata?: object; raw_parameters?: object; result_content_metadata?: object; text?: object; text_full?: string; }`\n\n**get** `/api/v2/parse/{job_id}/completion`\n\nRetrieve a parse job once it reaches a status (long-polling).\n\nThe request stays open until the job reaches `condition` or `timeout_seconds` passes, then returns the job as `GET /parse/{job_id}` does, `expand` included. `terminal` (the default) waits for COMPLETED, FAILED or CANCELLED; `running` returns once the job has started or finished.\n\nThe `X-Wait-Outcome` header says why the request ended: `met` when the job reached the condition, `timeout` when the wait ended before the job got there (send the request again to keep waiting), and `skipped` when the server answered without waiting (pause a second or two before asking again).\n\n### Parameters\n\n- `job_id: string`\n\n- `condition?: 'running' | 'terminal'`\n  How far along the job must be for the request to answer.\n\n- `expand?: string[]`\n  Fields to include: text, markdown, items, metadata, forms, job_metadata, usage, text_content_metadata, markdown_content_metadata, items_content_metadata, metadata_content_metadata, forms_content_metadata, raw_words_content_metadata, xlsx_content_metadata, output_pdf_content_metadata, images_content_metadata. Metadata fields include presigned URLs.\n\n- `image_filenames?: string`\n  Filter to specific image filenames (optional). Example: image_0.png,image_1.jpg\n\n- `organization_id?: string`\n\n- `project_id?: string`\n\n- `timeout_seconds?: number`\n  Longest time to hold the request, in seconds. The server may answer sooner.\n\n### Returns\n\n- `{ job: { id: string; project_id: string; status: 'CANCELLED' | 'COMPLETED' | 'FAILED' | 'PENDING' | 'RUNNING'; created_at?: string; error_message?: string; name?: string; tier?: string; updated_at?: string; usage?: { credits?: number; }; user_metadata?: object; }; forms?: { pages: { forms: form[]; page_number: number; success: true; detected_form_types?: string[]; page_height?: number; page_width?: number; } | { error: string; page_number: number; success: false; }[]; }; images_content_metadata?: { images: { filename: string; index: number; bbox?: object; category?: 'embedded' | 'layout' | 'screenshot'; content_type?: string; label?: string; presigned_url?: string; size_bytes?: number; sublabels?: string[]; }[]; total_count: number; }; items?: { pages: { items: code_item | footer_item | header_item | heading_item | image_item | link_item | list_item | table_item | text_item[]; page_height: number; page_number: number; page_width: number; success: true; parse_concerns?: object[]; revisions?: object[]; } | { error: string; page_number: number; success: false; }[]; }; job_metadata?: object; markdown?: { pages: { markdown: string; page_number: number; success: true; footer?: string; header?: string; line_numbers?: object[]; } | { error: string; page_number: number; success: false; }[]; }; markdown_full?: string; metadata?: { pages: { page_number: number; confidence?: number; cost_optimized?: boolean; original_orientation_angle?: number; printed_page_number?: string; slide_section_name?: string; speaker_notes?: string; triggered_auto_mode?: boolean; watermark?: string; }[]; document?: { confidence?: number; confidence_breakdown?: object; }; }; raw_parameters?: object; result_content_metadata?: object; text?: { pages: { page_number: number; text: string; }[]; }; text_full?: string; }`\n  Parse result response with job status and optional content or metadata.\n\nThe job field is always included. Other fields are included based on expand parameters.\n\n  - `job: { id: string; project_id: string; status: 'CANCELLED' | 'COMPLETED' | 'FAILED' | 'PENDING' | 'RUNNING'; created_at?: string; error_message?: string; name?: string; tier?: string; updated_at?: string; usage?: { credits?: number; }; user_metadata?: object; }`\n  - `forms?: { pages: { forms: { json: form_field | form_section | form_table | form_text[]; list: form_list_item; }[]; page_number: number; success: true; detected_form_types?: string[]; page_height?: number; page_width?: number; } | { error: string; page_number: number; success: false; }[]; }`\n  - `images_content_metadata?: { images: { filename: string; index: number; bbox?: { h: number; w: number; x: number; y: number; }; category?: 'embedded' | 'layout' | 'screenshot'; content_type?: string; label?: string; presigned_url?: string; size_bytes?: number; sublabels?: string[]; }[]; total_count: number; }`\n  - `items?: { pages: { items: { md: string; value: string; bbox?: b_box[]; language?: string; type?: 'code'; } | { items: code_item | heading_item | image_item | link_item | list_item | table_item | text_item[]; md: string; bbox?: b_box[]; type?: 'footer'; } | { items: code_item | heading_item | image_item | link_item | list_item | table_item | text_item[]; md: string; bbox?: b_box[]; type?: 'header'; } | { level: number; md: string; value: string; bbox?: b_box[]; type?: 'heading'; } | { caption: string; md: string; url: string; bbox?: b_box[]; type?: 'image'; } | { md: string; text: string; url: string; bbox?: b_box[]; type?: 'link'; } | { items: text_item | list_item[]; md: string; ordered: boolean; bbox?: b_box[]; type?: 'list'; } | { csv: string; html: string; md: string; rows: string | number[][]; bbox?: b_box[]; merged_from_pages?: number[]; merged_into_page?: number; parse_concerns?: object[]; type?: 'table'; } | { md: string; value: string; bbox?: b_box[]; type?: 'text'; }[]; page_height: number; page_number: number; page_width: number; success: true; parse_concerns?: { details: string; type: string; }[]; revisions?: { content: string; revision_bbox: { h: number; w: number; x: number; y: number; }; target: string; target_bbox: { h: number; w: number; x: number; y: number; }; type: 'comment' | 'deleted' | 'formatted' | 'inserted' | 'moved_from' | 'moved_to'; author?: string; end_index?: number; start_index?: number; target_spans?: { target: string; target_bbox: object; end_index?: number; start_index?: number; }[]; }[]; } | { error: string; page_number: number; success: false; }[]; }`\n  - `job_metadata?: object`\n  - `markdown?: { pages: { markdown: string; page_number: number; success: true; footer?: string; header?: string; line_numbers?: { end_index: number; line_number: string; start_index: number; }[]; } | { error: string; page_number: number; success: false; }[]; }`\n  - `markdown_full?: string`\n  - `metadata?: { pages: { page_number: number; confidence?: number; cost_optimized?: boolean; original_orientation_angle?: number; printed_page_number?: string; slide_section_name?: string; speaker_notes?: string; triggered_auto_mode?: boolean; watermark?: string; }[]; document?: { confidence?: number; confidence_breakdown?: { min_page_score: number; scored_pages: number; total_pages: number; }; }; }`\n  - `raw_parameters?: object`\n  - `result_content_metadata?: object`\n  - `text?: { pages: { page_number: number; text: string; }[]; }`\n  - `text_full?: string`\n\n### Example\n\n```typescript\nimport LlamaCloud from '@llamaindex/llama-cloud';\n\nconst client = new LlamaCloud();\n\nconst response = await client.parsing.getCompletion('job_id');\n\nconsole.log(response);\n```",
+    perLanguage: {
+      python: {
+        method: 'parsing.get_completion',
+        example:
+          'import os\nfrom llama_cloud import LlamaCloud\n\nclient = LlamaCloud(\n    api_key=os.environ.get("LLAMA_CLOUD_API_KEY"),  # This is the default and can be omitted\n)\nresponse = client.parsing.get_completion(\n    job_id="job_id",\n)\nprint(response.job)',
+      },
+      go: {
+        method: 'client.Parsing.GetCompletion',
+        example:
+          'package main\n\nimport (\n\t"context"\n\t"fmt"\n\n\t"github.com/run-llama/llama-parse-go"\n\t"github.com/run-llama/llama-parse-go/option"\n)\n\nfunc main() {\n\tclient := llamacloud.NewClient(\n\t\toption.WithAPIKey("My API Key"),\n\t)\n\tresponse, err := client.Parsing.GetCompletion(\n\t\tcontext.TODO(),\n\t\t"job_id",\n\t\tllamacloud.ParsingGetCompletionParams{},\n\t)\n\tif err != nil {\n\t\tpanic(err.Error())\n\t}\n\tfmt.Printf("%+v\\n", response.Job)\n}\n',
+      },
+      java: {
+        method: 'parsing().getCompletion',
+        example:
+          'package ai.llamaindex.llamacloud.example;\n\nimport ai.llamaindex.llamacloud.client.LlamaCloudClient;\nimport ai.llamaindex.llamacloud.client.okhttp.LlamaCloudOkHttpClient;\nimport ai.llamaindex.llamacloud.models.parsing.ParsingGetCompletionParams;\nimport ai.llamaindex.llamacloud.models.parsing.ParsingGetCompletionResponse;\n\npublic final class Main {\n    private Main() {}\n\n    public static void main(String[] args) {\n        LlamaCloudClient client = LlamaCloudOkHttpClient.fromEnv();\n\n        ParsingGetCompletionResponse response = client.parsing().getCompletion("job_id");\n    }\n}',
+      },
+      csharp: {
+        method: 'Parsing.GetCompletion',
+        example:
+          'ParsingGetCompletionParams parameters = new() { JobID = "job_id" };\n\nvar response = await client.Parsing.GetCompletion(parameters);\n\nConsole.WriteLine(response);',
+      },
+      typescript: {
+        method: 'client.parsing.getCompletion',
+        example:
+          "import LlamaCloud from '@llamaindex/llama-cloud';\n\nconst client = new LlamaCloud({\n  apiKey: process.env['LLAMA_CLOUD_API_KEY'], // This is the default and can be omitted\n});\n\nconst response = await client.parsing.getCompletion('job_id');\n\nconsole.log(response.job);",
+      },
+      http: {
+        example:
+          'curl https://api.cloud.llamaindex.ai/api/v2/parse/$JOB_ID/completion \\\n    -H "Authorization: Bearer $LLAMA_CLOUD_API_KEY"',
+      },
+      cli: {
+        method: 'parsing get_completion',
+        example: "llp parsing get-completion \\\n  --api-key 'My API Key' \\\n  --job-id job_id",
       },
     },
   },
@@ -1146,6 +1260,63 @@ const EMBEDDED_METHODS: MethodEntry[] = [
       cli: {
         method: 'extract get',
         example: "llp extract get \\\n  --api-key 'My API Key' \\\n  --job-id job_id",
+      },
+    },
+  },
+  {
+    name: 'get_completion',
+    endpoint: '/api/v2/extract/{job_id}/completion',
+    httpMethod: 'get',
+    summary: 'Get Extract Job Completion',
+    description:
+      'Get an extraction job once it reaches a status (long-polling).\n\nThe request stays open until the job reaches `condition` or `timeout_seconds` passes, then returns the job as `GET /extract/{job_id}` does, `expand` included. `terminal` (the default) waits for COMPLETED, FAILED or CANCELLED; `running` returns once the job has started or finished.\n\nThe `X-Wait-Outcome` header says why the request ended: `met` when the job reached the condition, `timeout` when the wait ended before the job got there (send the request again to keep waiting), and `skipped` when the server answered without waiting (pause a second or two before asking again).',
+    stainlessPath: '(resource) extract > (method) get_completion',
+    qualified: 'client.extract.getCompletion',
+    params: [
+      'job_id: string;',
+      "condition?: 'running' | 'terminal';",
+      'expand?: string[];',
+      'organization_id?: string;',
+      'project_id?: string;',
+      'timeout_seconds?: number;',
+    ],
+    response:
+      "{ id: string; created_at: string; file_input: string; project_id: string; status: string; updated_at: string; configuration?: { data_schema: object; advanced_citations?: boolean; cite_sources?: boolean; confidence_scores?: boolean; disable_cache?: boolean; effort?: 'max'; extraction_target?: 'per_doc' | 'per_page' | 'per_table_row'; max_pages?: number; parse_config_id?: string; parse_tier?: 'agentic' | 'agentic_plus' | 'cost_effective' | 'fast'; sheet_names?: string[]; spreadsheet_mode?: boolean; system_prompt?: string; target_pages?: string; tier?: 'agentic' | 'agentic_plus' | 'cost_effective' | 'turbo'; version?: string; }; configuration_id?: string; error_message?: string; extract_metadata?: { field_metadata?: extracted_field_metadata; parse_job_id?: string; parse_tier?: string; }; extract_result?: object | object[]; metadata?: { usage?: object; }; usage?: { credits?: number; extract_credits?: number; parse_credits?: number; }; }",
+    markdown:
+      "## get_completion\n\n`client.extract.getCompletion(job_id: string, condition?: 'running' | 'terminal', expand?: string[], organization_id?: string, project_id?: string, timeout_seconds?: number): { id: string; created_at: string; file_input: string; project_id: string; status: string; updated_at: string; configuration?: extract_configuration; configuration_id?: string; error_message?: string; extract_metadata?: extract_job_metadata; extract_result?: object | object[]; metadata?: object; usage?: object; }`\n\n**get** `/api/v2/extract/{job_id}/completion`\n\nGet an extraction job once it reaches a status (long-polling).\n\nThe request stays open until the job reaches `condition` or `timeout_seconds` passes, then returns the job as `GET /extract/{job_id}` does, `expand` included. `terminal` (the default) waits for COMPLETED, FAILED or CANCELLED; `running` returns once the job has started or finished.\n\nThe `X-Wait-Outcome` header says why the request ended: `met` when the job reached the condition, `timeout` when the wait ended before the job got there (send the request again to keep waiting), and `skipped` when the server answered without waiting (pause a second or two before asking again).\n\n### Parameters\n\n- `job_id: string`\n\n- `condition?: 'running' | 'terminal'`\n  How far along the job must be for the request to answer.\n\n- `expand?: string[]`\n  Additional fields to include: configuration, extract_metadata, usage\n\n- `organization_id?: string`\n\n- `project_id?: string`\n\n- `timeout_seconds?: number`\n  Longest time to hold the request, in seconds. The server may answer sooner.\n\n### Returns\n\n- `{ id: string; created_at: string; file_input: string; project_id: string; status: string; updated_at: string; configuration?: { data_schema: object; advanced_citations?: boolean; cite_sources?: boolean; confidence_scores?: boolean; disable_cache?: boolean; effort?: 'max'; extraction_target?: 'per_doc' | 'per_page' | 'per_table_row'; max_pages?: number; parse_config_id?: string; parse_tier?: 'agentic' | 'agentic_plus' | 'cost_effective' | 'fast'; sheet_names?: string[]; spreadsheet_mode?: boolean; system_prompt?: string; target_pages?: string; tier?: 'agentic' | 'agentic_plus' | 'cost_effective' | 'turbo'; version?: string; }; configuration_id?: string; error_message?: string; extract_metadata?: { field_metadata?: extracted_field_metadata; parse_job_id?: string; parse_tier?: string; }; extract_result?: object | object[]; metadata?: { usage?: object; }; usage?: { credits?: number; extract_credits?: number; parse_credits?: number; }; }`\n  An extraction job.\n\n  - `id: string`\n  - `created_at: string`\n  - `file_input: string`\n  - `project_id: string`\n  - `status: string`\n  - `updated_at: string`\n  - `configuration?: { data_schema: object; advanced_citations?: boolean; cite_sources?: boolean; confidence_scores?: boolean; disable_cache?: boolean; effort?: 'max'; extraction_target?: 'per_doc' | 'per_page' | 'per_table_row'; max_pages?: number; parse_config_id?: string; parse_tier?: 'agentic' | 'agentic_plus' | 'cost_effective' | 'fast'; sheet_names?: string[]; spreadsheet_mode?: boolean; system_prompt?: string; target_pages?: string; tier?: 'agentic' | 'agentic_plus' | 'cost_effective' | 'turbo'; version?: string; }`\n  - `configuration_id?: string`\n  - `error_message?: string`\n  - `extract_metadata?: { field_metadata?: { document_metadata?: object; page_metadata?: object[]; row_metadata?: object[]; }; parse_job_id?: string; parse_tier?: string; }`\n  - `extract_result?: object | object[]`\n  - `metadata?: { usage?: { num_pages_billed?: number; num_pages_extracted?: number; }; }`\n  - `usage?: { credits?: number; extract_credits?: number; parse_credits?: number; }`\n\n### Example\n\n```typescript\nimport LlamaCloud from '@llamaindex/llama-cloud';\n\nconst client = new LlamaCloud();\n\nconst extractV2Job = await client.extract.getCompletion('job_id');\n\nconsole.log(extractV2Job);\n```",
+    perLanguage: {
+      python: {
+        method: 'extract.get_completion',
+        example:
+          'import os\nfrom llama_cloud import LlamaCloud\n\nclient = LlamaCloud(\n    api_key=os.environ.get("LLAMA_CLOUD_API_KEY"),  # This is the default and can be omitted\n)\nextract_v2_job = client.extract.get_completion(\n    job_id="job_id",\n)\nprint(extract_v2_job.id)',
+      },
+      go: {
+        method: 'client.Extract.GetCompletion',
+        example:
+          'package main\n\nimport (\n\t"context"\n\t"fmt"\n\n\t"github.com/run-llama/llama-parse-go"\n\t"github.com/run-llama/llama-parse-go/option"\n)\n\nfunc main() {\n\tclient := llamacloud.NewClient(\n\t\toption.WithAPIKey("My API Key"),\n\t)\n\textractV2Job, err := client.Extract.GetCompletion(\n\t\tcontext.TODO(),\n\t\t"job_id",\n\t\tllamacloud.ExtractGetCompletionParams{},\n\t)\n\tif err != nil {\n\t\tpanic(err.Error())\n\t}\n\tfmt.Printf("%+v\\n", extractV2Job.ID)\n}\n',
+      },
+      java: {
+        method: 'extract().getCompletion',
+        example:
+          'package ai.llamaindex.llamacloud.example;\n\nimport ai.llamaindex.llamacloud.client.LlamaCloudClient;\nimport ai.llamaindex.llamacloud.client.okhttp.LlamaCloudOkHttpClient;\nimport ai.llamaindex.llamacloud.models.extract.ExtractGetCompletionParams;\nimport ai.llamaindex.llamacloud.models.extract.ExtractV2Job;\n\npublic final class Main {\n    private Main() {}\n\n    public static void main(String[] args) {\n        LlamaCloudClient client = LlamaCloudOkHttpClient.fromEnv();\n\n        ExtractV2Job extractV2Job = client.extract().getCompletion("job_id");\n    }\n}',
+      },
+      csharp: {
+        method: 'Extract.GetCompletion',
+        example:
+          'ExtractGetCompletionParams parameters = new() { JobID = "job_id" };\n\nvar extractV2Job = await client.Extract.GetCompletion(parameters);\n\nConsole.WriteLine(extractV2Job);',
+      },
+      typescript: {
+        method: 'client.extract.getCompletion',
+        example:
+          "import LlamaCloud from '@llamaindex/llama-cloud';\n\nconst client = new LlamaCloud({\n  apiKey: process.env['LLAMA_CLOUD_API_KEY'], // This is the default and can be omitted\n});\n\nconst extractV2Job = await client.extract.getCompletion('job_id');\n\nconsole.log(extractV2Job.id);",
+      },
+      http: {
+        example:
+          'curl https://api.cloud.llamaindex.ai/api/v2/extract/$JOB_ID/completion \\\n    -H "Authorization: Bearer $LLAMA_CLOUD_API_KEY"',
+      },
+      cli: {
+        method: 'extract get_completion',
+        example: "llp extract get-completion \\\n  --api-key 'My API Key' \\\n  --job-id job_id",
       },
     },
   },
@@ -2121,6 +2292,63 @@ const EMBEDDED_METHODS: MethodEntry[] = [
       cli: {
         method: 'classify get',
         example: "llp classify get \\\n  --api-key 'My API Key' \\\n  --job-id job_id",
+      },
+    },
+  },
+  {
+    name: 'get_completion',
+    endpoint: '/api/v2/classify/{job_id}/completion',
+    httpMethod: 'get',
+    summary: 'Get Classify Job Completion',
+    description:
+      'Get a classify job once it reaches a status (long-polling).\n\nThe request stays open until the job reaches `condition` or `timeout_seconds` passes, then returns the job as `GET /classify/{job_id}` does, `expand` included. `terminal` (the default) waits for COMPLETED, FAILED or CANCELLED; `running` returns once the job has started or finished.\n\nThe `X-Wait-Outcome` header says why the request ended: `met` when the job reached the condition, `timeout` when the wait ended before the job got there (send the request again to keep waiting), and `skipped` when the server answered without waiting (pause a second or two before asking again).',
+    stainlessPath: '(resource) classify > (method) get_completion',
+    qualified: 'client.classify.getCompletion',
+    params: [
+      'job_id: string;',
+      "condition?: 'running' | 'terminal';",
+      'expand?: string[];',
+      'organization_id?: string;',
+      'project_id?: string;',
+      'timeout_seconds?: number;',
+    ],
+    response:
+      "{ id: string; configuration: { rules: object[]; mode?: 'FAST'; parsing_configuration?: object; }; document_input_type: 'file_id' | 'parse_job_id' | 'url'; file_input: string; project_id: string; status: 'CANCELLED' | 'COMPLETED' | 'FAILED' | 'PENDING' | 'RUNNING'; user_id: string; configuration_id?: string; created_at?: string; error_message?: string; parse_job_id?: string; result?: { confidence: number; reasoning: string; type: string; }; transaction_id?: string; updated_at?: string; usage?: { credits?: number; parse_credits?: number; }; }",
+    markdown:
+      "## get_completion\n\n`client.classify.getCompletion(job_id: string, condition?: 'running' | 'terminal', expand?: string[], organization_id?: string, project_id?: string, timeout_seconds?: number): { id: string; configuration: classify_configuration; document_input_type: 'file_id' | 'parse_job_id' | 'url'; file_input: string; project_id: string; status: 'CANCELLED' | 'COMPLETED' | 'FAILED' | 'PENDING' | 'RUNNING'; user_id: string; configuration_id?: string; created_at?: string; error_message?: string; parse_job_id?: string; result?: classify_result; transaction_id?: string; updated_at?: string; usage?: object; }`\n\n**get** `/api/v2/classify/{job_id}/completion`\n\nGet a classify job once it reaches a status (long-polling).\n\nThe request stays open until the job reaches `condition` or `timeout_seconds` passes, then returns the job as `GET /classify/{job_id}` does, `expand` included. `terminal` (the default) waits for COMPLETED, FAILED or CANCELLED; `running` returns once the job has started or finished.\n\nThe `X-Wait-Outcome` header says why the request ended: `met` when the job reached the condition, `timeout` when the wait ended before the job got there (send the request again to keep waiting), and `skipped` when the server answered without waiting (pause a second or two before asking again).\n\n### Parameters\n\n- `job_id: string`\n\n- `condition?: 'running' | 'terminal'`\n  How far along the job must be for the request to answer.\n\n- `expand?: string[]`\n  Additional fields to include: usage\n\n- `organization_id?: string`\n\n- `project_id?: string`\n\n- `timeout_seconds?: number`\n  Longest time to hold the request, in seconds. The server may answer sooner.\n\n### Returns\n\n- `{ id: string; configuration: { rules: object[]; mode?: 'FAST'; parsing_configuration?: object; }; document_input_type: 'file_id' | 'parse_job_id' | 'url'; file_input: string; project_id: string; status: 'CANCELLED' | 'COMPLETED' | 'FAILED' | 'PENDING' | 'RUNNING'; user_id: string; configuration_id?: string; created_at?: string; error_message?: string; parse_job_id?: string; result?: { confidence: number; reasoning: string; type: string; }; transaction_id?: string; updated_at?: string; usage?: { credits?: number; parse_credits?: number; }; }`\n  Response for a classify job.\n\n  - `id: string`\n  - `configuration: { rules: { description: string; type: string; }[]; mode?: 'FAST'; parsing_configuration?: { lang?: string; max_pages?: number; target_pages?: string; }; }`\n  - `document_input_type: 'file_id' | 'parse_job_id' | 'url'`\n  - `file_input: string`\n  - `project_id: string`\n  - `status: 'CANCELLED' | 'COMPLETED' | 'FAILED' | 'PENDING' | 'RUNNING'`\n  - `user_id: string`\n  - `configuration_id?: string`\n  - `created_at?: string`\n  - `error_message?: string`\n  - `parse_job_id?: string`\n  - `result?: { confidence: number; reasoning: string; type: string; }`\n  - `transaction_id?: string`\n  - `updated_at?: string`\n  - `usage?: { credits?: number; parse_credits?: number; }`\n\n### Example\n\n```typescript\nimport LlamaCloud from '@llamaindex/llama-cloud';\n\nconst client = new LlamaCloud();\n\nconst response = await client.classify.getCompletion('job_id');\n\nconsole.log(response);\n```",
+    perLanguage: {
+      python: {
+        method: 'classify.get_completion',
+        example:
+          'import os\nfrom llama_cloud import LlamaCloud\n\nclient = LlamaCloud(\n    api_key=os.environ.get("LLAMA_CLOUD_API_KEY"),  # This is the default and can be omitted\n)\nresponse = client.classify.get_completion(\n    job_id="job_id",\n)\nprint(response.id)',
+      },
+      go: {
+        method: 'client.Classify.GetCompletion',
+        example:
+          'package main\n\nimport (\n\t"context"\n\t"fmt"\n\n\t"github.com/run-llama/llama-parse-go"\n\t"github.com/run-llama/llama-parse-go/option"\n)\n\nfunc main() {\n\tclient := llamacloud.NewClient(\n\t\toption.WithAPIKey("My API Key"),\n\t)\n\tresponse, err := client.Classify.GetCompletion(\n\t\tcontext.TODO(),\n\t\t"job_id",\n\t\tllamacloud.ClassifyGetCompletionParams{},\n\t)\n\tif err != nil {\n\t\tpanic(err.Error())\n\t}\n\tfmt.Printf("%+v\\n", response.ID)\n}\n',
+      },
+      java: {
+        method: 'classify().getCompletion',
+        example:
+          'package ai.llamaindex.llamacloud.example;\n\nimport ai.llamaindex.llamacloud.client.LlamaCloudClient;\nimport ai.llamaindex.llamacloud.client.okhttp.LlamaCloudOkHttpClient;\nimport ai.llamaindex.llamacloud.models.classify.ClassifyGetCompletionParams;\nimport ai.llamaindex.llamacloud.models.classify.ClassifyGetCompletionResponse;\n\npublic final class Main {\n    private Main() {}\n\n    public static void main(String[] args) {\n        LlamaCloudClient client = LlamaCloudOkHttpClient.fromEnv();\n\n        ClassifyGetCompletionResponse response = client.classify().getCompletion("job_id");\n    }\n}',
+      },
+      csharp: {
+        method: 'Classify.GetCompletion',
+        example:
+          'ClassifyGetCompletionParams parameters = new() { JobID = "job_id" };\n\nvar response = await client.Classify.GetCompletion(parameters);\n\nConsole.WriteLine(response);',
+      },
+      typescript: {
+        method: 'client.classify.getCompletion',
+        example:
+          "import LlamaCloud from '@llamaindex/llama-cloud';\n\nconst client = new LlamaCloud({\n  apiKey: process.env['LLAMA_CLOUD_API_KEY'], // This is the default and can be omitted\n});\n\nconst response = await client.classify.getCompletion('job_id');\n\nconsole.log(response.id);",
+      },
+      http: {
+        example:
+          'curl https://api.cloud.llamaindex.ai/api/v2/classify/$JOB_ID/completion \\\n    -H "Authorization: Bearer $LLAMA_CLOUD_API_KEY"',
+      },
+      cli: {
+        method: 'classify get_completion',
+        example: "llp classify get-completion \\\n  --api-key 'My API Key' \\\n  --job-id job_id",
       },
     },
   },

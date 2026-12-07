@@ -16,6 +16,7 @@ export {
   type ExtractCreateParams,
   type ExtractListParams,
   type ExtractGetParams,
+  type ExtractGetCompletionParams,
   type ExtractDeleteParams,
   type ExtractCancelParams,
   type ExtractValidateSchemaParams,

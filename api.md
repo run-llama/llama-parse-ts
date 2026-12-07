@@ -52,12 +52,14 @@ Types:
 - <code><a href="./src/resources/split.ts">SplitDeleteResponse</a></code>
 - <code><a href="./src/resources/split.ts">SplitCancelResponse</a></code>
 - <code><a href="./src/resources/split.ts">SplitGetResponse</a></code>
+- <code><a href="./src/resources/split.ts">SplitGetCompletionResponse</a></code>
 
 Methods:
 
 - <code title="post /api/v1/split/jobs">client.split.<a href="./src/resources/split.ts">create</a>({ ...params }) -> SplitCreateResponse</code>
 - <code title="get /api/v1/split/jobs">client.split.<a href="./src/resources/split.ts">list</a>({ ...params }) -> SplitListResponsesPaginatedCursor</code>
 - <code title="get /api/v1/split/jobs/{split_job_id}">client.split.<a href="./src/resources/split.ts">get</a>(splitJobID, { ...params }) -> SplitGetResponse</code>
+- <code title="get /api/v1/split/jobs/{split_job_id}/completion">client.split.<a href="./src/resources/split.ts">getCompletion</a>(splitJobID, { ...params }) -> SplitGetCompletionResponse</code>
 - <code title="delete /api/v1/split/jobs/{split_job_id}">client.split.<a href="./src/resources/split.ts">delete</a>(splitJobID, { ...params }) -> unknown</code>
 - <code title="post /api/v1/split/jobs/{split_job_id}/cancel">client.split.<a href="./src/resources/split.ts">cancel</a>(splitJobID, { ...params }) -> SplitCancelResponse</code>
 
@@ -94,12 +96,14 @@ Types:
 - <code><a href="./src/resources/parsing.ts">ParsingDeleteResponse</a></code>
 - <code><a href="./src/resources/parsing.ts">ParsingCancelResponse</a></code>
 - <code><a href="./src/resources/parsing.ts">ParsingGetResponse</a></code>
+- <code><a href="./src/resources/parsing.ts">ParsingGetCompletionResponse</a></code>
 - <code><a href="./src/resources/parsing.ts">ParsingListVersionsResponse</a></code>
 
 Methods:
 
 - <code title="post /api/v2/parse">client.parsing.<a href="./src/resources/parsing.ts">create</a>({ ...params }) -> ParsingCreateResponse</code>
 - <code title="get /api/v2/parse/{job_id}">client.parsing.<a href="./src/resources/parsing.ts">get</a>(jobID, { ...params }) -> ParsingGetResponse</code>
+- <code title="get /api/v2/parse/{job_id}/completion">client.parsing.<a href="./src/resources/parsing.ts">getCompletion</a>(jobID, { ...params }) -> ParsingGetCompletionResponse</code>
 - <code title="get /api/v2/parse">client.parsing.<a href="./src/resources/parsing.ts">list</a>({ ...params }) -> ParsingListResponsesPaginatedCursor</code>
 - <code title="post /api/v2/parse/{job_id}/cancel">client.parsing.<a href="./src/resources/parsing.ts">cancel</a>(jobID, { ...params }) -> ParsingCancelResponse</code>
 - <code title="delete /api/v2/parse/{job_id}">client.parsing.<a href="./src/resources/parsing.ts">delete</a>(jobID, { ...params }) -> ParsingDeleteResponse</code>
@@ -126,6 +130,7 @@ Methods:
 - <code title="post /api/v2/extract">client.extract.<a href="./src/resources/extract/extract.ts">create</a>({ ...params }) -> ExtractV2Job</code>
 - <code title="get /api/v2/extract">client.extract.<a href="./src/resources/extract/extract.ts">list</a>({ ...params }) -> ExtractV2JobsPaginatedCursor</code>
 - <code title="get /api/v2/extract/{job_id}">client.extract.<a href="./src/resources/extract/extract.ts">get</a>(jobID, { ...params }) -> ExtractV2Job</code>
+- <code title="get /api/v2/extract/{job_id}/completion">client.extract.<a href="./src/resources/extract/extract.ts">getCompletion</a>(jobID, { ...params }) -> ExtractV2Job</code>
 - <code title="delete /api/v2/extract/{job_id}">client.extract.<a href="./src/resources/extract/extract.ts">delete</a>(jobID, { ...params }) -> unknown</code>
 - <code title="post /api/v2/extract/{job_id}/cancel">client.extract.<a href="./src/resources/extract/extract.ts">cancel</a>(jobID, { ...params }) -> ExtractV2Job</code>
 - <code title="post /api/v2/extract/schema/validation">client.extract.<a href="./src/resources/extract/extract.ts">validateSchema</a>({ ...params }) -> ExtractV2SchemaValidateResponse</code>
@@ -186,12 +191,14 @@ Types:
 - <code><a href="./src/resources/classify.ts">ClassifyDeleteResponse</a></code>
 - <code><a href="./src/resources/classify.ts">ClassifyCancelResponse</a></code>
 - <code><a href="./src/resources/classify.ts">ClassifyGetResponse</a></code>
+- <code><a href="./src/resources/classify.ts">ClassifyGetCompletionResponse</a></code>
 
 Methods:
 
 - <code title="post /api/v2/classify">client.classify.<a href="./src/resources/classify.ts">create</a>({ ...params }) -> ClassifyCreateResponse</code>
 - <code title="get /api/v2/classify">client.classify.<a href="./src/resources/classify.ts">list</a>({ ...params }) -> ClassifyListResponsesPaginatedCursor</code>
 - <code title="get /api/v2/classify/{job_id}">client.classify.<a href="./src/resources/classify.ts">get</a>(jobID, { ...params }) -> ClassifyGetResponse</code>
+- <code title="get /api/v2/classify/{job_id}/completion">client.classify.<a href="./src/resources/classify.ts">getCompletion</a>(jobID, { ...params }) -> ClassifyGetCompletionResponse</code>
 - <code title="post /api/v2/classify/{job_id}/cancel">client.classify.<a href="./src/resources/classify.ts">cancel</a>(jobID, { ...params }) -> ClassifyCancelResponse</code>
 - <code title="delete /api/v2/classify/{job_id}">client.classify.<a href="./src/resources/classify.ts">delete</a>(jobID, { ...params }) -> ClassifyDeleteResponse</code>
 
