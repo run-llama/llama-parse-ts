@@ -1,5 +1,22 @@
 # Changelog
 
+## [2.21.0](https://github.com/run-llama/llama-parse-ts/compare/v2.20.0...v2.21.0) (2026-12-07)
+
+
+### Features
+
+* **parse:** Cost Effective 2026-11-24 reads a page ocria-1 failed with ocria-agentic ([#35066](https://github.com/run-llama/llama-parse-ts/issues/35066)) ([c3643f5](https://github.com/run-llama/llama-parse-ts/commit/c3643f59585fe7f73d0bd276a543703d75ec338d))
+* **parse:** run struck-text and missing-rows page concerns on every job ([#36404](https://github.com/run-llama/llama-parse-ts/issues/36404)) ([22280a4](https://github.com/run-llama/llama-parse-ts/commit/22280a48134453587daf6ff8fcb4526789207745))
+* **projects:** deprecate GET /api/v1/projects and cap unpaged responses at 5,000 (PROD-11819) ([#36298](https://github.com/run-llama/llama-parse-ts/issues/36298)) ([aced76a](https://github.com/run-llama/llama-parse-ts/commit/aced76ac6796c2f79112451407bbd4bbeba38610))
+* **projects:** support external_id on Projects v2 API ([#36923](https://github.com/run-llama/llama-parse-ts/issues/36923)) ([9d77a07](https://github.com/run-llama/llama-parse-ts/commit/9d77a0739f75d5959a8fde45943632268aa1c53c))
+* wait for jobs over long-polling ([#31](https://github.com/run-llama/llama-parse-ts/issues/31)) ([71bddeb](https://github.com/run-llama/llama-parse-ts/commit/71bddeb7dd4722faae8cf8f3f772af897fe5dd9c))
+
+
+### Bug Fixes
+
+* **directory:** check the connector subscription's project on create (PROD-11910) ([#36706](https://github.com/run-llama/llama-parse-ts/issues/36706)) ([7312aa1](https://github.com/run-llama/llama-parse-ts/commit/7312aa1eb947865cc1145404ff78986076443c81))
+* **index-v1:** mask the Hugging Face token and Bedrock session token in embedding configs ([#37135](https://github.com/run-llama/llama-parse-ts/issues/37135)) ([25a5d45](https://github.com/run-llama/llama-parse-ts/commit/25a5d450cdc234af64acfaf1de986747b86d73c6))
+
 ## [2.20.0](https://github.com/run-llama/llama-parse-ts/compare/v2.19.0...v2.20.0) (2026-11-20)
 
 
