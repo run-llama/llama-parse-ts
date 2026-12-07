@@ -2335,6 +2335,12 @@ export interface TableItem {
   bbox?: Array<BBox> | null;
 
   /**
+   * Spreadsheet tables with input_options.spreadsheet.extract_cell_styles: each
+   * styled cell by address, with its text and background colors
+   */
+  cell_styles?: Array<TableItem.CellStyle> | null;
+
+  /**
    * List of page numbers with tables that were merged into this table (e.g., [1, 2,
    * 3, 4])
    */
@@ -2359,6 +2365,88 @@ export interface TableItem {
 }
 
 export namespace TableItem {
+  /**
+   * A styled spreadsheet cell: the facts that differ from Excel's default look.
+   */
+  export interface CellStyle {
+    /**
+     * Cell address in the sheet, e.g. 'B3'
+     */
+    cell: string;
+
+    /**
+     * Cell fill color as lowercase #rrggbb, when the cell is filled
+     */
+    background_color?: string | null;
+
+    /**
+     * Bold text
+     */
+    bold?: boolean | null;
+
+    /**
+     * Text color as lowercase #rrggbb, when not the default black
+     */
+    color?: string | null;
+
+    /**
+     * Italic text
+     */
+    italic?: boolean | null;
+
+    /**
+     * A rich-text cell's runs, in order, when parts of its text differ in look
+     */
+    runs?: Array<CellStyle.Run> | null;
+
+    /**
+     * Struck-through text
+     */
+    strikethrough?: boolean | null;
+
+    /**
+     * Underlined text
+     */
+    underline?: boolean | null;
+  }
+
+  export namespace CellStyle {
+    /**
+     * One run of a rich-text spreadsheet cell: its text and the font it shows.
+     */
+    export interface Run {
+      /**
+       * The run's text
+       */
+      text: string;
+
+      /**
+       * Bold text
+       */
+      bold?: boolean | null;
+
+      /**
+       * Text color as lowercase #rrggbb, when not the default black
+       */
+      color?: string | null;
+
+      /**
+       * Italic text
+       */
+      italic?: boolean | null;
+
+      /**
+       * Struck-through text
+       */
+      strikethrough?: boolean | null;
+
+      /**
+       * Underlined text
+       */
+      underline?: boolean | null;
+    }
+  }
+
   export interface ParseConcern {
     /**
      * Human-readable details about the concern
@@ -4193,6 +4281,7 @@ export interface ParsingListVersionsResponse {
    * Versions for the agentic tier
    */
   agentic: Array<
+    | '2026-12-07'
     | '2026-12-01'
     | '2026-11-30'
     | '2026-11-22'
@@ -4319,6 +4408,7 @@ export interface ParsingListVersionsResponse {
    * Versions for the cost_effective tier
    */
   cost_effective: Array<
+    | '2026-12-07'
     | '2026-12-01'
     | '2026-11-30'
     | '2026-11-24'
@@ -4397,13 +4487,13 @@ export interface ParsingCreateParams {
    * Current `latest` by tier:
    *
    * - `fast`: `2026-11-30`
-   * - `cost_effective`: `2026-12-01`
-   * - `agentic`: `2026-12-01`
+   * - `cost_effective`: `2026-12-07`
+   * - `agentic`: `2026-12-07`
    * - `agentic_plus`: `2026-11-30`
    *
    * Full list: `GET /api/v2/parse/versions`.
    */
-  version: 'latest' | '2026-12-01' | '2026-11-30' | (string & {});
+  version: 'latest' | '2026-12-07' | '2026-11-30' | (string & {});
 
   /**
    * Query param
@@ -4665,6 +4755,15 @@ export namespace ParsingCreateParams {
        * spreadsheets contain several data regions separated by blank rows/columns
        */
       detect_sub_tables_in_sheets?: boolean | null;
+
+      /**
+       * Keep cell styling from .xlsx, .xlsm and .xls sheets. Bold, italic, strikethrough
+       * and underline are marked in table cells: &lt;b&gt;, &lt;i&gt;, &lt;s&gt;,
+       * &lt;u&gt; in HTML tables, which also carry text and background colors as the
+       * cell's style, and \*_, _, ~~, &lt;u&gt; in Markdown tables. Every styled cell is
+       * also listed on table items as cell_styles
+       */
+      extract_cell_styles?: boolean | null;
 
       /**
        * Compute formula results instead of extracting formula text. Use when you need
@@ -5315,13 +5414,13 @@ export namespace ParsingCreateParams {
          * Current `latest` by tier:
          *
          * - `fast`: `2026-11-30`
-         * - `cost_effective`: `2026-12-01`
-         * - `agentic`: `2026-12-01`
+         * - `cost_effective`: `2026-12-07`
+         * - `agentic`: `2026-12-07`
          * - `agentic_plus`: `2026-11-30`
          *
          * Full list: `GET /api/v2/parse/versions`.
          */
-        version?: 'latest' | '2026-12-01' | '2026-11-30' | (string & {}) | null;
+        version?: 'latest' | '2026-12-07' | '2026-11-30' | (string & {}) | null;
       }
 
       export namespace ParsingConf {

@@ -55,6 +55,7 @@ describe('resource parsing', () => {
         },
         spreadsheet: {
           detect_sub_tables_in_sheets: true,
+          extract_cell_styles: true,
           force_formula_computation_in_sheets: true,
           include_hidden_sheets: true,
         },

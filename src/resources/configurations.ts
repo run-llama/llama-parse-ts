@@ -486,13 +486,13 @@ export interface ParseV2Parameters {
    * Current `latest` by tier:
    *
    * - `fast`: `2026-11-30`
-   * - `cost_effective`: `2026-12-01`
-   * - `agentic`: `2026-12-01`
+   * - `cost_effective`: `2026-12-07`
+   * - `agentic`: `2026-12-07`
    * - `agentic_plus`: `2026-11-30`
    *
    * Full list: `GET /api/v2/parse/versions`.
    */
-  version: 'latest' | '2026-12-01' | '2026-11-30' | (string & {});
+  version: 'latest' | '2026-12-07' | '2026-11-30' | (string & {});
 
   /**
    * Options for AI-powered parsing tiers (cost_effective, agentic, agentic_plus).
@@ -713,6 +713,15 @@ export namespace ParseV2Parameters {
        * spreadsheets contain several data regions separated by blank rows/columns
        */
       detect_sub_tables_in_sheets?: boolean | null;
+
+      /**
+       * Keep cell styling from .xlsx, .xlsm and .xls sheets. Bold, italic, strikethrough
+       * and underline are marked in table cells: &lt;b&gt;, &lt;i&gt;, &lt;s&gt;,
+       * &lt;u&gt; in HTML tables, which also carry text and background colors as the
+       * cell's style, and \*_, _, ~~, &lt;u&gt; in Markdown tables. Every styled cell is
+       * also listed on table items as cell_styles
+       */
+      extract_cell_styles?: boolean | null;
 
       /**
        * Compute formula results instead of extracting formula text. Use when you need
@@ -1363,13 +1372,13 @@ export namespace ParseV2Parameters {
          * Current `latest` by tier:
          *
          * - `fast`: `2026-11-30`
-         * - `cost_effective`: `2026-12-01`
-         * - `agentic`: `2026-12-01`
+         * - `cost_effective`: `2026-12-07`
+         * - `agentic`: `2026-12-07`
          * - `agentic_plus`: `2026-11-30`
          *
          * Full list: `GET /api/v2/parse/versions`.
          */
-        version?: 'latest' | '2026-12-01' | '2026-11-30' | (string & {}) | null;
+        version?: 'latest' | '2026-12-07' | '2026-11-30' | (string & {}) | null;
       }
 
       export namespace ParsingConf {
