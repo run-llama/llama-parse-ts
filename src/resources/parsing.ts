@@ -443,6 +443,13 @@ export interface CodeItem {
   bbox?: Array<BBox> | null;
 
   /**
+   * Agentic Max: a short generated description of the Mermaid diagram this code
+   * block holds, when no image item surrounds it. Model-written, not printed on the
+   * page; absent when not generated
+   */
+  description?: string | null;
+
+  /**
    * Programming language identifier
    */
   language?: string | null;
@@ -1963,6 +1970,12 @@ export interface ImageItem {
   bbox?: Array<BBox> | null;
 
   /**
+   * Agentic Max: a short generated description of the chart or diagram this image
+   * holds. Model-written, not printed on the page; absent when not generated
+   */
+  description?: string | null;
+
+  /**
    * Image item type
    */
   type?: 'image';
@@ -2339,6 +2352,13 @@ export interface TableItem {
    * styled cell by address, with its text and background colors
    */
   cell_styles?: Array<TableItem.CellStyle> | null;
+
+  /**
+   * Agentic Max: a short generated description of the table or of the chart it was
+   * transcribed from. Model-written, not printed on the page; absent when not
+   * generated
+   */
+  description?: string | null;
 
   /**
    * List of page numbers with tables that were merged into this table (e.g., [1, 2,
