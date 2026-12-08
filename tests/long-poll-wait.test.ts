@@ -124,3 +124,49 @@ describe('waitForCompletion over long-polling', () => {
     expect(seen).toEqual([`GET /api/v2/${product}/job-1/completion`]);
   });
 });
+
+describe('split over long-polling', () => {
+  const splitJob = (status: string) => ({
+    status: 200,
+    body: { id: 'spl-1', project_id: 'prj-1', status, error_message: 'boom' },
+  });
+
+  test('reads the job end from the held request', async () => {
+    const { client, seen } = clientAnswering({
+      '/api/v1/split/jobs/spl-1/completion': [splitJob('processing'), splitJob('completed')],
+    });
+
+    const job = await client.split.waitForCompletion('spl-1', undefined, fast);
+
+    expect(job.status).toBe('completed');
+    expect(seen).toEqual([
+      'GET /api/v1/split/jobs/spl-1/completion',
+      'GET /api/v1/split/jobs/spl-1/completion',
+    ]);
+  });
+
+  test.each(['failed', 'cancelled'])('throws for a %s job', async (status) => {
+    const { client } = clientAnswering({ '/api/v1/split/jobs/spl-1/completion': [splitJob(status)] });
+
+    await expect(client.split.waitForCompletion('spl-1', undefined, { ...fast, timeout: 1 })).rejects.toThrow(
+      PollingError,
+    );
+  });
+
+  test('run waits on the job it created', async () => {
+    const { client, seen, queries } = clientAnswering({
+      '/api/v1/split/jobs': [{ status: 201, body: { id: 'spl-1', status: 'pending' } }],
+      '/api/v1/split/jobs/spl-1/completion': [splitJob('completed')],
+    });
+
+    const job = await client.split.run(
+      { file_input: 'dfl-1', configuration_id: 'cfg-1', project_id: 'prj-1' },
+      fast,
+    );
+
+    expect(job.status).toBe('completed');
+    expect(seen).toEqual(['POST /api/v1/split/jobs', 'GET /api/v1/split/jobs/spl-1/completion']);
+    // The wait is scoped to the project the job was created in.
+    expect(queries[1]!.get('project_id')).toBe('prj-1');
+  });
+});
