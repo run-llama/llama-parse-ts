@@ -164,7 +164,7 @@ export class Classify extends APIResource {
    * @param options - Polling configuration and request options
    * @returns The completed classify job
    * @throws {PollingTimeoutError} If the job doesn't complete within the timeout period
-   * @throws {PollingError} If the job fails
+   * @throws {PollingError} If the job fails or is cancelled
    *
    * @example
    * ```typescript
@@ -200,7 +200,7 @@ export class Classify extends APIResource {
     };
 
     const isError = (job: ClassifyGetResponse): boolean => {
-      return job.status === 'FAILED';
+      return job.status === 'FAILED' || job.status === 'CANCELLED';
     };
 
     const getErrorMessage = (job: ClassifyGetResponse): string => {
@@ -237,7 +237,7 @@ export class Classify extends APIResource {
    * @param options - Polling configuration and request options
    * @returns The completed classify job with result populated
    * @throws {PollingTimeoutError} If the job doesn't complete within the timeout period
-   * @throws {PollingError} If the job fails
+   * @throws {PollingError} If the job fails or is cancelled
    *
    * @example
    * ```typescript

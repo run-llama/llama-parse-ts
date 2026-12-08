@@ -170,3 +170,25 @@ describe('split over long-polling', () => {
     expect(queries[1]!.get('project_id')).toBe('prj-1');
   });
 });
+
+describe('cancelled jobs end the wait', () => {
+  test('classify', async () => {
+    const { client } = clientAnswering({
+      '/api/v2/classify/clj-1/completion': [{ status: 200, body: { id: 'clj-1', status: 'CANCELLED' } }],
+    });
+
+    await expect(
+      client.classify.waitForCompletion('clj-1', undefined, { ...fast, timeout: 1 }),
+    ).rejects.toThrow(PollingError);
+  });
+
+  test('beta split', async () => {
+    const { client } = clientAnswering({
+      '/api/v1/beta/split/jobs/spl-1': [{ status: 200, body: { id: 'spl-1', status: 'cancelled' } }],
+    });
+
+    await expect(client.beta.split.waitForCompletion('spl-1', { ...fast, timeout: 1 })).rejects.toThrow(
+      PollingError,
+    );
+  });
+});
