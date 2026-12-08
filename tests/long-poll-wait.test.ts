@@ -2,6 +2,7 @@
 
 import LlamaCloud from '@llamaindex/llama-cloud';
 import { PollingError, PollingTimeoutError } from '@llamaindex/llama-cloud/core/polling';
+import { APIUserAbortError } from '@llamaindex/llama-cloud/core/error';
 
 type Answer = { status: number; body: unknown } | Error;
 
@@ -191,4 +192,71 @@ describe('cancelled jobs end the wait', () => {
       PollingError,
     );
   });
+});
+
+describe('polling errors', () => {
+  test('a timed-out run keeps the job it created on the error', async () => {
+    const { client } = clientAnswering({
+      '/api/v1/split/jobs': [{ status: 201, body: { id: 'spl-1', status: 'pending' } }],
+      '/api/v1/split/jobs/spl-1/completion': [{ status: 200, body: { id: 'spl-1', status: 'processing' } }],
+    });
+
+    const error = await client.split
+      .run(
+        { file_input: 'dfl-1', configuration_id: 'cfg-1' },
+        { pollingInterval: 0.01, maxInterval: 0.01, timeout: 0.05 },
+      )
+      .catch((err: unknown) => err);
+
+    expect(error).toBeInstanceOf(PollingTimeoutError);
+    expect((error as PollingTimeoutError).jobState).toMatchObject({ id: 'spl-1', status: 'processing' });
+  });
+
+  test('an abort during the held request ends the wait without another interval', async () => {
+    const { client, seen } = clientAnswering({
+      '/api/v2/parse/pjb-1/completion': [parseJob('RUNNING')],
+      '/api/v2/parse/pjb-1': [parseJob('RUNNING')],
+    });
+    const controller = new AbortController();
+    controller.abort();
+
+    const startedAt = Date.now();
+    await expect(
+      client.parsing.waitForCompletion('pjb-1', undefined, {
+        pollingInterval: 3,
+        maxInterval: 3,
+        signal: controller.signal,
+      }),
+    ).rejects.toThrow(APIUserAbortError);
+
+    // Without the abort check the wait sleeps the 3 s interval before the next request fails too.
+    expect(Date.now() - startedAt).toBeLessThan(1000);
+    expect(seen).toEqual([]);
+  });
+});
+
+test('an abort while the held answer downloads ends the wait without another interval', async () => {
+  const controller = new AbortController();
+  // Headers arrive at once; the body never finishes, and errors when the caller aborts.
+  const fetch = async (): Promise<Response> => {
+    const body = new ReadableStream({
+      start(stream) {
+        stream.enqueue(new TextEncoder().encode('{"job": {"id": "pjb-1", "status": "COMPL'));
+        controller.signal.addEventListener('abort', () =>
+          stream.error(new DOMException('This operation was aborted', 'AbortError')),
+        );
+      },
+    });
+    return new Response(body, { status: 200, headers: { 'content-type': 'application/json' } });
+  };
+  const client = new LlamaCloud({ apiKey: 'test', baseURL: 'http://test.invalid', fetch });
+  setTimeout(() => controller.abort(), 50);
+
+  const startedAt = Date.now();
+  const error = await client.parsing
+    .waitForCompletion('pjb-1', undefined, { pollingInterval: 3, maxInterval: 3, signal: controller.signal })
+    .catch((err: unknown) => err);
+
+  expect(error).toBeInstanceOf(APIUserAbortError);
+  expect(Date.now() - startedAt).toBeLessThan(1000);
 });
