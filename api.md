@@ -157,12 +157,6 @@ Methods:
 
 ## Jobs
 
-Types:
-
-- <code><a href="./src/resources/classifier/jobs.ts">ClassifierRule</a></code>
-- <code><a href="./src/resources/classifier/jobs.ts">ClassifyJob</a></code>
-- <code><a href="./src/resources/classifier/jobs.ts">ClassifyParsingConfiguration</a></code>
-
 # Batches
 
 Types:

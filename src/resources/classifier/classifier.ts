@@ -2,7 +2,7 @@
 
 import { APIResource } from '../../core/resource';
 import * as JobsAPI from './jobs';
-import { ClassifierRule, ClassifyJob, ClassifyParsingConfiguration, Jobs } from './jobs';
+import { Jobs } from './jobs';
 
 export class Classifier extends APIResource {
   jobs: JobsAPI.Jobs = new JobsAPI.Jobs(this._client);
@@ -11,10 +11,5 @@ export class Classifier extends APIResource {
 Classifier.Jobs = Jobs;
 
 export declare namespace Classifier {
-  export {
-    Jobs as Jobs,
-    type ClassifierRule as ClassifierRule,
-    type ClassifyJob as ClassifyJob,
-    type ClassifyParsingConfiguration as ClassifyParsingConfiguration,
-  };
+  export { Jobs as Jobs };
 }
