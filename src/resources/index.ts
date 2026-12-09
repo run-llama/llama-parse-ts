@@ -30,7 +30,6 @@ export {
   type ChatStreamParams,
   type ChatListResponsesPaginatedCursor,
 } from './chat';
-export { Classifier } from './classifier/classifier';
 export {
   Classify,
   type ClassifyConfiguration,

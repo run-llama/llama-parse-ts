@@ -153,10 +153,6 @@ Methods:
 - <code title="post /api/v2/extract/{job_id}/review/reopen">client.extract.review.<a href="./src/resources/extract/review.ts">reopen</a>(jobID, { ...params }) -> ExtractReview</code>
 - <code title="get /api/v2/extract/{job_id}/review/events">client.extract.review.<a href="./src/resources/extract/review.ts">listEvents</a>(jobID, { ...params }) -> ExtractReviewEventsPaginatedCursor</code>
 
-# Classifier
-
-## Jobs
-
 # Batches
 
 Types:
