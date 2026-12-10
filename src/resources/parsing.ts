@@ -2528,6 +2528,11 @@ export interface ParsingCreateResponse {
   created_at?: string | null;
 
   /**
+   * Machine-readable failure reason when status is FAILED; null if it has no code
+   */
+  error_code?: string | null;
+
+  /**
    * Error details when status is FAILED
    */
   error_message?: string | null;
@@ -2593,6 +2598,11 @@ export interface ParsingListResponse {
    * Creation datetime
    */
   created_at?: string | null;
+
+  /**
+   * Machine-readable failure reason when status is FAILED; null if it has no code
+   */
+  error_code?: string | null;
 
   /**
    * Error details when status is FAILED
@@ -2679,6 +2689,11 @@ export interface ParsingCancelResponse {
    * Creation datetime
    */
   created_at?: string | null;
+
+  /**
+   * Machine-readable failure reason when status is FAILED; null if it has no code
+   */
+  error_code?: string | null;
 
   /**
    * Error details when status is FAILED
@@ -2813,6 +2828,11 @@ export namespace ParsingGetResponse {
      * Creation datetime
      */
     created_at?: string | null;
+
+    /**
+     * Machine-readable failure reason when status is FAILED; null if it has no code
+     */
+    error_code?: string | null;
 
     /**
      * Error details when status is FAILED
@@ -3598,6 +3618,11 @@ export namespace ParsingGetCompletionResponse {
      * Creation datetime
      */
     created_at?: string | null;
+
+    /**
+     * Machine-readable failure reason when status is FAILED; null if it has no code
+     */
+    error_code?: string | null;
 
     /**
      * Error details when status is FAILED
