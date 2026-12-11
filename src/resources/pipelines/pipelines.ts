@@ -2328,7 +2328,7 @@ export interface PipelineUpdateParams {
   sparse_model_config?: SparseModelConfig | null;
 
   /**
-   * Body param: Status of the pipeline deployment.
+   * @deprecated Body param: Ignored; the server sets the pipeline's status.
    */
   status?: string | null;
 
