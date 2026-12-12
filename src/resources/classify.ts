@@ -164,7 +164,7 @@ export class Classify extends APIResource {
    * @param options - Polling configuration and request options
    * @returns The completed classify job
    * @throws {PollingTimeoutError} If the job doesn't complete within the timeout period
-   * @throws {PollingError} If the job fails
+   * @throws {PollingError} If the job fails or is cancelled
    *
    * @example
    * ```typescript
@@ -200,7 +200,7 @@ export class Classify extends APIResource {
     };
 
     const isError = (job: ClassifyGetResponse): boolean => {
-      return job.status === 'FAILED';
+      return job.status === 'FAILED' || job.status === 'CANCELLED';
     };
 
     const getErrorMessage = (job: ClassifyGetResponse): string => {
@@ -237,7 +237,7 @@ export class Classify extends APIResource {
    * @param options - Polling configuration and request options
    * @returns The completed classify job with result populated
    * @throws {PollingTimeoutError} If the job doesn't complete within the timeout period
-   * @throws {PollingError} If the job fails
+   * @throws {PollingError} If the job fails or is cancelled
    *
    * @example
    * ```typescript
@@ -561,9 +561,9 @@ export interface ClassifyCreateResponse {
   /**
    * Usage recorded against a classify job.
    *
-   * Classify bills through the parse job it runs on a file input, so that parse
-   * job's credits are the whole total. A job run on a parse job you created bills
-   * nothing of its own: `parse_credits` is null and `credits` is 0.
+   * A job on a file input totals the classification and the parse job Classify ran;
+   * `credits` stays null until both are recorded. A job run on a parse job you
+   * created bills only the classification: `parse_credits` is null.
    */
   usage?: ClassifyCreateResponse.Usage | null;
 }
@@ -572,11 +572,17 @@ export namespace ClassifyCreateResponse {
   /**
    * Usage recorded against a classify job.
    *
-   * Classify bills through the parse job it runs on a file input, so that parse
-   * job's credits are the whole total. A job run on a parse job you created bills
-   * nothing of its own: `parse_credits` is null and `credits` is 0.
+   * A job on a file input totals the classification and the parse job Classify ran;
+   * `credits` stays null until both are recorded. A job run on a parse job you
+   * created bills only the classification: `parse_credits` is null.
    */
   export interface Usage {
+    /**
+     * Credits billed for the classification itself. 0 when not charged; null until
+     * recorded.
+     */
+    classify_credits?: number | null;
+
     /**
      * Total credits billed against this job. Null until billing has recorded it.
      */
@@ -666,9 +672,9 @@ export interface ClassifyListResponse {
   /**
    * Usage recorded against a classify job.
    *
-   * Classify bills through the parse job it runs on a file input, so that parse
-   * job's credits are the whole total. A job run on a parse job you created bills
-   * nothing of its own: `parse_credits` is null and `credits` is 0.
+   * A job on a file input totals the classification and the parse job Classify ran;
+   * `credits` stays null until both are recorded. A job run on a parse job you
+   * created bills only the classification: `parse_credits` is null.
    */
   usage?: ClassifyListResponse.Usage | null;
 }
@@ -677,11 +683,17 @@ export namespace ClassifyListResponse {
   /**
    * Usage recorded against a classify job.
    *
-   * Classify bills through the parse job it runs on a file input, so that parse
-   * job's credits are the whole total. A job run on a parse job you created bills
-   * nothing of its own: `parse_credits` is null and `credits` is 0.
+   * A job on a file input totals the classification and the parse job Classify ran;
+   * `credits` stays null until both are recorded. A job run on a parse job you
+   * created bills only the classification: `parse_credits` is null.
    */
   export interface Usage {
+    /**
+     * Credits billed for the classification itself. 0 when not charged; null until
+     * recorded.
+     */
+    classify_credits?: number | null;
+
     /**
      * Total credits billed against this job. Null until billing has recorded it.
      */
@@ -786,9 +798,9 @@ export interface ClassifyCancelResponse {
   /**
    * Usage recorded against a classify job.
    *
-   * Classify bills through the parse job it runs on a file input, so that parse
-   * job's credits are the whole total. A job run on a parse job you created bills
-   * nothing of its own: `parse_credits` is null and `credits` is 0.
+   * A job on a file input totals the classification and the parse job Classify ran;
+   * `credits` stays null until both are recorded. A job run on a parse job you
+   * created bills only the classification: `parse_credits` is null.
    */
   usage?: ClassifyCancelResponse.Usage | null;
 }
@@ -797,11 +809,17 @@ export namespace ClassifyCancelResponse {
   /**
    * Usage recorded against a classify job.
    *
-   * Classify bills through the parse job it runs on a file input, so that parse
-   * job's credits are the whole total. A job run on a parse job you created bills
-   * nothing of its own: `parse_credits` is null and `credits` is 0.
+   * A job on a file input totals the classification and the parse job Classify ran;
+   * `credits` stays null until both are recorded. A job run on a parse job you
+   * created bills only the classification: `parse_credits` is null.
    */
   export interface Usage {
+    /**
+     * Credits billed for the classification itself. 0 when not charged; null until
+     * recorded.
+     */
+    classify_credits?: number | null;
+
     /**
      * Total credits billed against this job. Null until billing has recorded it.
      */
@@ -891,9 +909,9 @@ export interface ClassifyGetResponse {
   /**
    * Usage recorded against a classify job.
    *
-   * Classify bills through the parse job it runs on a file input, so that parse
-   * job's credits are the whole total. A job run on a parse job you created bills
-   * nothing of its own: `parse_credits` is null and `credits` is 0.
+   * A job on a file input totals the classification and the parse job Classify ran;
+   * `credits` stays null until both are recorded. A job run on a parse job you
+   * created bills only the classification: `parse_credits` is null.
    */
   usage?: ClassifyGetResponse.Usage | null;
 }
@@ -902,11 +920,17 @@ export namespace ClassifyGetResponse {
   /**
    * Usage recorded against a classify job.
    *
-   * Classify bills through the parse job it runs on a file input, so that parse
-   * job's credits are the whole total. A job run on a parse job you created bills
-   * nothing of its own: `parse_credits` is null and `credits` is 0.
+   * A job on a file input totals the classification and the parse job Classify ran;
+   * `credits` stays null until both are recorded. A job run on a parse job you
+   * created bills only the classification: `parse_credits` is null.
    */
   export interface Usage {
+    /**
+     * Credits billed for the classification itself. 0 when not charged; null until
+     * recorded.
+     */
+    classify_credits?: number | null;
+
     /**
      * Total credits billed against this job. Null until billing has recorded it.
      */
@@ -996,9 +1020,9 @@ export interface ClassifyGetCompletionResponse {
   /**
    * Usage recorded against a classify job.
    *
-   * Classify bills through the parse job it runs on a file input, so that parse
-   * job's credits are the whole total. A job run on a parse job you created bills
-   * nothing of its own: `parse_credits` is null and `credits` is 0.
+   * A job on a file input totals the classification and the parse job Classify ran;
+   * `credits` stays null until both are recorded. A job run on a parse job you
+   * created bills only the classification: `parse_credits` is null.
    */
   usage?: ClassifyGetCompletionResponse.Usage | null;
 }
@@ -1007,11 +1031,17 @@ export namespace ClassifyGetCompletionResponse {
   /**
    * Usage recorded against a classify job.
    *
-   * Classify bills through the parse job it runs on a file input, so that parse
-   * job's credits are the whole total. A job run on a parse job you created bills
-   * nothing of its own: `parse_credits` is null and `credits` is 0.
+   * A job on a file input totals the classification and the parse job Classify ran;
+   * `credits` stays null until both are recorded. A job run on a parse job you
+   * created bills only the classification: `parse_credits` is null.
    */
   export interface Usage {
+    /**
+     * Credits billed for the classification itself. 0 when not charged; null until
+     * recorded.
+     */
+    classify_credits?: number | null;
+
     /**
      * Total credits billed against this job. Null until billing has recorded it.
      */

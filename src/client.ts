@@ -255,7 +255,6 @@ import {
 } from './resources/webhook-configs';
 import { Alpha } from './resources/alpha/alpha';
 import { Beta } from './resources/beta/beta';
-import { Classifier } from './resources/classifier/classifier';
 import {
   Extract,
   ExtractCancelParams,
@@ -1090,7 +1089,6 @@ export class LlamaCloud {
   split: API.Split = new API.Split(this);
   parsing: API.Parsing = new API.Parsing(this);
   extract: API.Extract = new API.Extract(this);
-  classifier: API.Classifier = new API.Classifier(this);
   batches: API.Batches = new API.Batches(this);
   classify: API.Classify = new API.Classify(this);
   configurations: API.Configurations = new API.Configurations(this);
@@ -1113,7 +1111,6 @@ LlamaCloud.Files = Files;
 LlamaCloud.Split = Split;
 LlamaCloud.Parsing = Parsing;
 LlamaCloud.Extract = Extract;
-LlamaCloud.Classifier = Classifier;
 LlamaCloud.Batches = Batches;
 LlamaCloud.Classify = Classify;
 LlamaCloud.Configurations = Configurations;
@@ -1269,8 +1266,6 @@ export declare namespace LlamaCloud {
     type ExtractValidateSchemaParams as ExtractValidateSchemaParams,
     type ExtractGenerateSchemaParams as ExtractGenerateSchemaParams,
   };
-
-  export { Classifier as Classifier };
 
   export {
     Batches as Batches,

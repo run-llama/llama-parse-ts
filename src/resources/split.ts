@@ -6,6 +6,7 @@ import { APIPromise } from '../core/api-promise';
 import { PagePromise, PaginatedCursor, type PaginatedCursorParams } from '../core/pagination';
 import { RequestOptions } from '../internal/request-options';
 import { path } from '../internal/utils/path';
+import { pollUntilComplete, longPollRequestOptions, PollingOptions, DEFAULT_TIMEOUT } from '../core/polling';
 
 export class Split extends APIResource {
   /**
@@ -159,6 +160,124 @@ export class Split extends APIResource {
     return this._client.post(path`/api/v1/split/jobs/${splitJobID}/cancel`, {
       query: { organization_id, project_id },
       ...options,
+    });
+  }
+
+  /**
+   * Wait for a split job to complete by polling until it reaches a terminal state.
+   *
+   * @param splitJobID - The ID of the split job to wait for
+   * @param query - Optional query parameters (organization_id, project_id)
+   * @param options - Polling configuration and request options
+   * @returns The completed split job
+   * @throws {PollingTimeoutError} If the job doesn't complete within the timeout period
+   * @throws {PollingError} If the job fails or is cancelled
+   *
+   * @example
+   * ```typescript
+   * const job = await client.split.create({
+   *   file_input: 'dfl-aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',
+   *   configuration_id: 'cfg-...',
+   * });
+   *
+   * const completed = await client.split.waitForCompletion(job.id, undefined, { verbose: true });
+   * console.log(completed.result);
+   * ```
+   */
+  async waitForCompletion(
+    splitJobID: string,
+    query?: SplitGetParams,
+    options?: PollingOptions & RequestOptions,
+  ): Promise<SplitGetResponse> {
+    const { pollingInterval, maxInterval, timeout, backoff, verbose, ...requestOptions } = options || {};
+
+    const getStatus = async (): Promise<SplitGetResponse> => {
+      return await this.get(splitJobID, query, requestOptions);
+    };
+
+    const longPoll = async (hold: number): Promise<SplitGetResponse> => {
+      return await this._client.get(
+        path`/api/v1/split/jobs/${splitJobID}/completion`,
+        longPollRequestOptions(hold, query, requestOptions),
+      );
+    };
+
+    const isComplete = (job: SplitGetResponse): boolean => {
+      return job.status === 'completed';
+    };
+
+    const isError = (job: SplitGetResponse): boolean => {
+      return job.status === 'failed' || job.status === 'cancelled';
+    };
+
+    const getErrorMessage = (job: SplitGetResponse): string => {
+      const errorParts = [`Job ${splitJobID} failed with status: ${job.status}`];
+      if (job.error_message) {
+        errorParts.push(`Error: ${job.error_message}`);
+      }
+      return errorParts.join(' | ');
+    };
+
+    return await pollUntilComplete(
+      getStatus,
+      isComplete,
+      isError,
+      getErrorMessage,
+      {
+        pollingInterval,
+        maxInterval,
+        timeout: timeout || DEFAULT_TIMEOUT,
+        backoff,
+        verbose,
+      },
+      longPoll,
+    );
+  }
+
+  /**
+   * Create a split job, wait for it to complete, and return the result.
+   *
+   * This is a convenience method that combines create() and waitForCompletion()
+   * into a single call for the most common end-to-end workflow.
+   *
+   * @param params - Split job creation parameters
+   * @param options - Polling configuration and request options
+   * @returns The completed split job with result populated
+   * @throws {PollingTimeoutError} If the job doesn't complete within the timeout period
+   * @throws {PollingError} If the job fails or is cancelled
+   *
+   * @example
+   * ```typescript
+   * const result = await client.split.run({
+   *   file_input: 'dfl-aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',
+   *   configuration: {
+   *     categories: [{ name: 'invoice', description: 'contains an invoice number' }],
+   *   },
+   * }, { verbose: true });
+   *
+   * console.log(result.result);
+   * ```
+   */
+  async run(params: SplitCreateParams, options?: PollingOptions & RequestOptions): Promise<SplitGetResponse> {
+    const { pollingInterval, maxInterval, timeout, backoff, verbose, ...requestOptions } = options || {};
+
+    const job = await this.create(params, requestOptions);
+
+    const getQuery: SplitGetParams = {};
+    if (params.organization_id !== undefined) {
+      getQuery.organization_id = params.organization_id;
+    }
+    if (params.project_id !== undefined) {
+      getQuery.project_id = params.project_id;
+    }
+
+    return await this.waitForCompletion(job.id, getQuery, {
+      pollingInterval,
+      maxInterval,
+      timeout: timeout || DEFAULT_TIMEOUT,
+      backoff,
+      verbose,
+      ...requestOptions,
     });
   }
 }

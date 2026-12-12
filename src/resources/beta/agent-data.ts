@@ -388,8 +388,8 @@ export interface AgentDataAggregateParams extends PaginatedCursorPostParams {
   offset?: number | null;
 
   /**
-   * Body param: A comma-separated list of fields to order by, sorted in ascending
-   * order. Use 'field_name desc' to specify descending order.
+   * Body param: Comma-separated group_by fields to sort groups by; append ' desc'
+   * for descending.
    */
   order_by?: string | null;
 }
