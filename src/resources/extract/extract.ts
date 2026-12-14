@@ -400,10 +400,8 @@ export interface ExtractConfiguration {
   effort?: 'max' | null;
 
   /**
-   * Deprecated. Applies only to Agentic and Cost Effective versions 2.0 or earlier.
-   * Granularity of extraction: per_doc returns one object per document, per_page
-   * returns one object per page, per_table_row returns one object per table row.
-   * Agentic Plus supports per_doc only.
+   * Deprecated. Define repeating items as an array in data_schema instead of using
+   * per_page or per_table_row.
    */
   extraction_target?: 'per_doc' | 'per_page' | 'per_table_row';
 
@@ -561,8 +559,8 @@ export interface ExtractV2Job {
   extract_metadata?: ExtractJobMetadata | null;
 
   /**
-   * Extracted data conforming to the data_schema. Returns a single object for
-   * per_doc, or an array for per_page / per_table_row.
+   * Extracted data conforming to the data_schema. Returns a single object by
+   * default, or an array for deprecated per_page / per_table_row targets.
    */
   extract_result?:
     | { [key: string]: { [key: string]: unknown } | Array<unknown> | string | number | boolean | null }
@@ -817,14 +815,14 @@ export interface ExtractedFieldMetadata {
   } | null;
 
   /**
-   * Per-page metadata when extraction_target is per_page
+   * Deprecated. Per-page metadata when extraction_target is per_page.
    */
   page_metadata?: Array<{
     [key: string]: { [key: string]: unknown } | Array<unknown> | string | number | boolean | null;
   }> | null;
 
   /**
-   * Per-row metadata when extraction_target is per_table_row
+   * Deprecated. Per-row metadata when extraction_target is per_table_row.
    */
   row_metadata?: Array<{
     [key: string]: { [key: string]: unknown } | Array<unknown> | string | number | boolean | null;
