@@ -490,13 +490,13 @@ export interface ParseV2Parameters {
    * Current `latest` by tier:
    *
    * - `fast`: `2026-11-30`
-   * - `cost_effective`: `2026-12-07`
-   * - `agentic`: `2026-12-07`
+   * - `cost_effective`: `2026-12-15`
+   * - `agentic`: `2026-12-15`
    * - `agentic_plus`: `2026-12-14`
    *
    * Full list: `GET /api/v2/parse/versions`.
    */
-  version: 'latest' | '2026-12-14' | '2026-12-07' | '2026-11-30' | (string & {});
+  version: 'latest' | '2026-12-15' | '2026-12-14' | '2026-11-30' | (string & {});
 
   /**
    * Options for AI-powered parsing tiers (cost_effective, agentic, agentic_plus).
@@ -1376,13 +1376,13 @@ export namespace ParseV2Parameters {
          * Current `latest` by tier:
          *
          * - `fast`: `2026-11-30`
-         * - `cost_effective`: `2026-12-07`
-         * - `agentic`: `2026-12-07`
+         * - `cost_effective`: `2026-12-15`
+         * - `agentic`: `2026-12-15`
          * - `agentic_plus`: `2026-12-14`
          *
          * Full list: `GET /api/v2/parse/versions`.
          */
-        version?: 'latest' | '2026-12-14' | '2026-12-07' | '2026-11-30' | (string & {}) | null;
+        version?: 'latest' | '2026-12-15' | '2026-12-14' | '2026-11-30' | (string & {}) | null;
       }
 
       export namespace ParsingConf {

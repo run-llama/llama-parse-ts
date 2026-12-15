@@ -4511,6 +4511,7 @@ export interface ParsingListVersionsResponse {
    * Versions for the agentic tier
    */
   agentic: Array<
+    | '2026-12-15'
     | '2026-12-10'
     | '2026-12-07'
     | '2026-12-01'
@@ -4642,6 +4643,7 @@ export interface ParsingListVersionsResponse {
    * Versions for the cost_effective tier
    */
   cost_effective: Array<
+    | '2026-12-15'
     | '2026-12-10'
     | '2026-12-07'
     | '2026-12-01'
@@ -4722,13 +4724,13 @@ export interface ParsingCreateParams {
    * Current `latest` by tier:
    *
    * - `fast`: `2026-11-30`
-   * - `cost_effective`: `2026-12-07`
-   * - `agentic`: `2026-12-07`
+   * - `cost_effective`: `2026-12-15`
+   * - `agentic`: `2026-12-15`
    * - `agentic_plus`: `2026-12-14`
    *
    * Full list: `GET /api/v2/parse/versions`.
    */
-  version: 'latest' | '2026-12-14' | '2026-12-07' | '2026-11-30' | (string & {});
+  version: 'latest' | '2026-12-15' | '2026-12-14' | '2026-11-30' | (string & {});
 
   /**
    * Query param
@@ -5649,13 +5651,13 @@ export namespace ParsingCreateParams {
          * Current `latest` by tier:
          *
          * - `fast`: `2026-11-30`
-         * - `cost_effective`: `2026-12-07`
-         * - `agentic`: `2026-12-07`
+         * - `cost_effective`: `2026-12-15`
+         * - `agentic`: `2026-12-15`
          * - `agentic_plus`: `2026-12-14`
          *
          * Full list: `GET /api/v2/parse/versions`.
          */
-        version?: 'latest' | '2026-12-14' | '2026-12-07' | '2026-11-30' | (string & {}) | null;
+        version?: 'latest' | '2026-12-15' | '2026-12-14' | '2026-11-30' | (string & {}) | null;
       }
 
       export namespace ParsingConf {
