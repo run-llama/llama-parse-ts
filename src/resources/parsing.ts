@@ -4511,6 +4511,7 @@ export interface ParsingListVersionsResponse {
    * Versions for the agentic tier
    */
   agentic: Array<
+    | '2026-12-10'
     | '2026-12-07'
     | '2026-12-01'
     | '2026-11-30'
@@ -4641,6 +4642,7 @@ export interface ParsingListVersionsResponse {
    * Versions for the cost_effective tier
    */
   cost_effective: Array<
+    | '2026-12-10'
     | '2026-12-07'
     | '2026-12-01'
     | '2026-11-30'
