@@ -406,6 +406,12 @@ export interface ExtractConfiguration {
   extraction_target?: 'per_doc' | 'per_page' | 'per_table_row';
 
   /**
+   * The most Extract credits a Max effort job may bill per page, page price
+   * included. Requires effort 'max' on agentic_plus.
+   */
+  max_credits_per_page?: number | null;
+
+  /**
    * Maximum number of pages to process. Omit for no limit.
    */
   max_pages?: number | null;
