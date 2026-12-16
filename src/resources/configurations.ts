@@ -65,6 +65,9 @@ export class Configurations extends APIResource {
 
   /**
    * Delete a product configuration.
+   *
+   * Returns 409 and deletes nothing while the configuration is in use; the response
+   * lists what uses it.
    */
   delete(
     configID: string,

@@ -2673,12 +2673,13 @@ const EMBEDDED_METHODS: MethodEntry[] = [
     endpoint: '/api/v1/beta/configurations/{config_id}',
     httpMethod: 'delete',
     summary: 'Delete Configuration',
-    description: 'Delete a product configuration.',
+    description:
+      'Delete a product configuration.\n\nReturns 409 and deletes nothing while the configuration is in use; the response lists what uses it.',
     stainlessPath: '(resource) configurations > (method) delete',
     qualified: 'client.configurations.delete',
     params: ['config_id: string;', 'organization_id?: string;', 'project_id?: string;'],
     markdown:
-      "## delete\n\n`client.configurations.delete(config_id: string, organization_id?: string, project_id?: string): void`\n\n**delete** `/api/v1/beta/configurations/{config_id}`\n\nDelete a product configuration.\n\n### Parameters\n\n- `config_id: string`\n\n- `organization_id?: string`\n\n- `project_id?: string`\n\n### Example\n\n```typescript\nimport LlamaCloud from '@llamaindex/llama-cloud';\n\nconst client = new LlamaCloud();\n\nawait client.configurations.delete('config_id')\n```",
+      "## delete\n\n`client.configurations.delete(config_id: string, organization_id?: string, project_id?: string): void`\n\n**delete** `/api/v1/beta/configurations/{config_id}`\n\nDelete a product configuration.\n\nReturns 409 and deletes nothing while the configuration is in use; the response lists what uses it.\n\n### Parameters\n\n- `config_id: string`\n\n- `organization_id?: string`\n\n- `project_id?: string`\n\n### Example\n\n```typescript\nimport LlamaCloud from '@llamaindex/llama-cloud';\n\nconst client = new LlamaCloud();\n\nawait client.configurations.delete('config_id')\n```",
     perLanguage: {
       python: {
         method: 'configurations.delete',
