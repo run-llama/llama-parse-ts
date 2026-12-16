@@ -142,8 +142,8 @@ export interface DataSinkListParams {
 
 export interface DataSinkListPaginatedParams extends PaginatedCursorParams {
   /**
-   * Return `total_size`, a count of every row matching the filter. It is a second
-   * query on every page, so it is off unless asked for.
+   * Include `total_size`, the count of matching items. Adds latency, so leave it off
+   * unless you need it.
    */
   include_total?: boolean;
 
