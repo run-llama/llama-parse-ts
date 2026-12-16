@@ -216,6 +216,7 @@ import {
   RetrievalRetrieveParams,
   RetrievalRetrieveResponse,
 } from './resources/retrieval';
+import { RoleDefinition, RoleListResponse, Roles } from './resources/roles';
 import {
   Split,
   SplitCancelParams,
@@ -278,6 +279,7 @@ import {
   ExtractValidateSchemaParams,
   ExtractedFieldMetadata,
 } from './resources/extract/extract';
+import { Organizations } from './resources/organizations/organizations';
 import {
   AdvancedModeTransformConfig,
   AutoTransformConfig,
@@ -1095,6 +1097,8 @@ export class LlamaCloud {
   webhookConfigs: API.WebhookConfigs = new API.WebhookConfigs(this);
   projects: API.Projects = new API.Projects(this);
   v2Projects: API.V2Projects = new API.V2Projects(this);
+  organizations: API.Organizations = new API.Organizations(this);
+  roles: API.Roles = new API.Roles(this);
   dataSinks: API.DataSinks = new API.DataSinks(this);
   extractionAgents: API.ExtractionAgents = new API.ExtractionAgents(this);
   dataSources: API.DataSources = new API.DataSources(this);
@@ -1117,6 +1121,8 @@ LlamaCloud.Configurations = Configurations;
 LlamaCloud.WebhookConfigs = WebhookConfigs;
 LlamaCloud.Projects = Projects;
 LlamaCloud.V2Projects = V2Projects;
+LlamaCloud.Organizations = Organizations;
+LlamaCloud.Roles = Roles;
 LlamaCloud.DataSinks = DataSinks;
 LlamaCloud.ExtractionAgents = ExtractionAgents;
 LlamaCloud.DataSources = DataSources;
@@ -1347,6 +1353,10 @@ export declare namespace LlamaCloud {
     type V2ProjectListParams as V2ProjectListParams,
     type V2ProjectGetParams as V2ProjectGetParams,
   };
+
+  export { Organizations as Organizations };
+
+  export { Roles as Roles, type RoleDefinition as RoleDefinition, type RoleListResponse as RoleListResponse };
 
   export {
     DataSinks as DataSinks,

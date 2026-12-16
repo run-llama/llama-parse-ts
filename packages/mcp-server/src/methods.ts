@@ -365,6 +365,42 @@ export const sdkMethods: SdkMethod[] = [
     httpPath: '/api/v2/projects/{project_id}',
   },
   {
+    clientCallName: 'client.organizations.users.setAccess',
+    fullyQualifiedName: 'organizations.users.setAccess',
+    httpMethod: 'put',
+    httpPath: '/api/v2/organizations/{organization_id}/users/{user_id}/access',
+  },
+  {
+    clientCallName: 'client.organizations.grants.list',
+    fullyQualifiedName: 'organizations.grants.list',
+    httpMethod: 'get',
+    httpPath: '/api/v2/organizations/{organization_id}/grants',
+  },
+  {
+    clientCallName: 'client.organizations.grants.create',
+    fullyQualifiedName: 'organizations.grants.create',
+    httpMethod: 'post',
+    httpPath: '/api/v2/organizations/{organization_id}/grants',
+  },
+  {
+    clientCallName: 'client.organizations.grants.update',
+    fullyQualifiedName: 'organizations.grants.update',
+    httpMethod: 'put',
+    httpPath: '/api/v2/organizations/{organization_id}/grants/{grant_id}',
+  },
+  {
+    clientCallName: 'client.organizations.grants.delete',
+    fullyQualifiedName: 'organizations.grants.delete',
+    httpMethod: 'delete',
+    httpPath: '/api/v2/organizations/{organization_id}/grants/{grant_id}',
+  },
+  {
+    clientCallName: 'client.roles.list',
+    fullyQualifiedName: 'roles.list',
+    httpMethod: 'get',
+    httpPath: '/api/v2/roles',
+  },
+  {
     clientCallName: 'client.dataSinks.list',
     fullyQualifiedName: 'dataSinks.list',
     httpMethod: 'get',

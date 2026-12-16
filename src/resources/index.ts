@@ -148,6 +148,7 @@ export {
   type IndexListParams,
   type IndexListResponsesPaginatedCursor,
 } from './indexes';
+export { Organizations } from './organizations/organizations';
 export {
   Parsing,
   type BBox,
@@ -276,6 +277,7 @@ export {
   type RetrieverSearchParams,
   type RetrieversPaginatedCursor,
 } from './retrievers/retrievers';
+export { Roles, type RoleDefinition, type RoleListResponse } from './roles';
 export {
   Split,
   type SplitCreateResponse,

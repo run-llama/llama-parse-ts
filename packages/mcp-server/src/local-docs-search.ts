@@ -3236,6 +3236,327 @@ const EMBEDDED_METHODS: MethodEntry[] = [
     },
   },
   {
+    name: 'set_access',
+    endpoint: '/api/v2/organizations/{organization_id}/users/{user_id}/access',
+    httpMethod: 'put',
+    summary: 'Set Member Access',
+    description:
+      "Set every role a member holds in the organization, replacing the ones they hold now.\n\nThe changes apply together or not at all. Returns the member's grants afterwards.\nNeeds the `admin` role on the organization: other members get 404, as if it didn't exist,\nand a project-scoped API key gets 403.",
+    stainlessPath: '(resource) organizations.users > (method) set_access',
+    qualified: 'client.organizations.users.setAccess',
+    params: [
+      'organization_id: string;',
+      'user_id: string;',
+      "organization_role?: 'admin' | 'viewer_v2';",
+      "project_roles?: { project_id: string; role: 'admin' | 'viewer_v2'; }[];",
+    ],
+    response:
+      "{ grants: { id: string; created_at: string; principal: invite_principal | user_principal; role: 'admin' | 'agent_viewer' | 'viewer' | 'viewer_v2'; scope: organization_scope | project_scope; updated_at: string; }[]; user_id: string; }",
+    markdown:
+      "## set_access\n\n`client.organizations.users.setAccess(organization_id: string, user_id: string, organization_role?: 'admin' | 'viewer_v2', project_roles?: { project_id: string; role: 'admin' | 'viewer_v2'; }[]): { grants: grant[]; user_id: string; }`\n\n**put** `/api/v2/organizations/{organization_id}/users/{user_id}/access`\n\nSet every role a member holds in the organization, replacing the ones they hold now.\n\nThe changes apply together or not at all. Returns the member's grants afterwards.\nNeeds the `admin` role on the organization: other members get 404, as if it didn't exist,\nand a project-scoped API key gets 403.\n\n### Parameters\n\n- `organization_id: string`\n\n- `user_id: string`\n\n- `organization_role?: 'admin' | 'viewer_v2'`\n  The member's role on the organization, which covers its projects as the role allows. Omit it to give project roles only.\n\n- `project_roles?: { project_id: string; role: 'admin' | 'viewer_v2'; }[]`\n  The member's role on each project, beside any organization role.\n\n### Returns\n\n- `{ grants: { id: string; created_at: string; principal: invite_principal | user_principal; role: 'admin' | 'agent_viewer' | 'viewer' | 'viewer_v2'; scope: organization_scope | project_scope; updated_at: string; }[]; user_id: string; }`\n  The grants a member holds in an organization after their access was set.\n\n  - `grants: { id: string; created_at: string; principal: { email: string; type?: 'invite'; } | { user_id: string; email?: string; type?: 'user'; }; role: 'admin' | 'agent_viewer' | 'viewer' | 'viewer_v2'; scope: { organization_id: string; type?: 'organization'; } | { project_id: string; type?: 'project'; }; updated_at: string; }[]`\n  - `user_id: string`\n\n### Example\n\n```typescript\nimport LlamaCloud from '@llamaindex/llama-cloud';\n\nconst client = new LlamaCloud();\n\nconst memberAccess = await client.organizations.users.setAccess('user_id', { organization_id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e' });\n\nconsole.log(memberAccess);\n```",
+    perLanguage: {
+      python: {
+        method: 'organizations.users.set_access',
+        example:
+          'import os\nfrom llama_cloud import LlamaCloud\n\nclient = LlamaCloud(\n    api_key=os.environ.get("LLAMA_CLOUD_API_KEY"),  # This is the default and can be omitted\n)\nmember_access = client.organizations.users.set_access(\n    user_id="user_id",\n    organization_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",\n)\nprint(member_access.user_id)',
+      },
+      go: {
+        method: 'client.Organizations.Users.SetAccess',
+        example:
+          'package main\n\nimport (\n\t"context"\n\t"fmt"\n\n\t"github.com/run-llama/llama-parse-go"\n\t"github.com/run-llama/llama-parse-go/option"\n)\n\nfunc main() {\n\tclient := llamacloud.NewClient(\n\t\toption.WithAPIKey("My API Key"),\n\t)\n\tmemberAccess, err := client.Organizations.Users.SetAccess(\n\t\tcontext.TODO(),\n\t\t"user_id",\n\t\tllamacloud.OrganizationUserSetAccessParams{\n\t\t\tOrganizationID: "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",\n\t\t},\n\t)\n\tif err != nil {\n\t\tpanic(err.Error())\n\t}\n\tfmt.Printf("%+v\\n", memberAccess.UserID)\n}\n',
+      },
+      java: {
+        method: 'organizations().users().setAccess',
+        example:
+          'package ai.llamaindex.llamacloud.example;\n\nimport ai.llamaindex.llamacloud.client.LlamaCloudClient;\nimport ai.llamaindex.llamacloud.client.okhttp.LlamaCloudOkHttpClient;\nimport ai.llamaindex.llamacloud.models.organizations.users.MemberAccess;\nimport ai.llamaindex.llamacloud.models.organizations.users.UserSetAccessParams;\n\npublic final class Main {\n    private Main() {}\n\n    public static void main(String[] args) {\n        LlamaCloudClient client = LlamaCloudOkHttpClient.fromEnv();\n\n        UserSetAccessParams params = UserSetAccessParams.builder()\n            .organizationId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")\n            .userId("user_id")\n            .build();\n        MemberAccess memberAccess = client.organizations().users().setAccess(params);\n    }\n}',
+      },
+      csharp: {
+        method: 'Organizations.Users.SetAccess',
+        example:
+          'UserSetAccessParams parameters = new()\n{\n    OrganizationID = "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",\n    UserID = "user_id",\n};\n\nvar memberAccess = await client.Organizations.Users.SetAccess(parameters);\n\nConsole.WriteLine(memberAccess);',
+      },
+      typescript: {
+        method: 'client.organizations.users.setAccess',
+        example:
+          "import LlamaCloud from '@llamaindex/llama-cloud';\n\nconst client = new LlamaCloud({\n  apiKey: process.env['LLAMA_CLOUD_API_KEY'], // This is the default and can be omitted\n});\n\nconst memberAccess = await client.organizations.users.setAccess('user_id', {\n  organization_id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',\n});\n\nconsole.log(memberAccess.user_id);",
+      },
+      http: {
+        example:
+          'curl https://api.cloud.llamaindex.ai/api/v2/organizations/$ORGANIZATION_ID/users/$USER_ID/access \\\n    -X PUT \\\n    -H \'Content-Type: application/json\' \\\n    -H "Authorization: Bearer $LLAMA_CLOUD_API_KEY" \\\n    -d \'{\n          "organization_role": "viewer_v2",\n          "project_roles": [\n            {\n              "project_id": "9b1f2c3d-4e5f-4a6b-8c7d-0e1f2a3b4c5d",\n              "role": "admin"\n            }\n          ]\n        }\'',
+      },
+      cli: {
+        method: 'users set_access',
+        example:
+          "llp organizations:users set-access \\\n  --api-key 'My API Key' \\\n  --organization-id 182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e \\\n  --user-id user_id",
+      },
+    },
+  },
+  {
+    name: 'list',
+    endpoint: '/api/v2/organizations/{organization_id}/grants',
+    httpMethod: 'get',
+    summary: 'Query Grants',
+    description:
+      "List the grants on an organization and its projects, newest first.\n\nAnyone in the organization can list their own grants (`user_id` set to their ID, no\n`email`). Listing anyone else's needs a role on the organization.",
+    stainlessPath: '(resource) organizations.grants > (method) list',
+    qualified: 'client.organizations.grants.list',
+    params: [
+      'organization_id: string;',
+      'email?: string;',
+      'include_total?: boolean;',
+      'page_size?: number;',
+      'page_token?: string;',
+      'project_id?: string;',
+      "scope_type?: 'organization' | 'project';",
+      'user_id?: string;',
+    ],
+    response:
+      "{ id: string; created_at: string; principal: { email: string; type?: 'invite'; } | { user_id: string; email?: string; type?: 'user'; }; role: 'admin' | 'agent_viewer' | 'viewer' | 'viewer_v2'; scope: { organization_id: string; type?: 'organization'; } | { project_id: string; type?: 'project'; }; updated_at: string; }",
+    markdown:
+      "## list\n\n`client.organizations.grants.list(organization_id: string, email?: string, include_total?: boolean, page_size?: number, page_token?: string, project_id?: string, scope_type?: 'organization' | 'project', user_id?: string): { id: string; created_at: string; principal: invite_principal | user_principal; role: 'admin' | 'agent_viewer' | 'viewer' | 'viewer_v2'; scope: organization_scope | project_scope; updated_at: string; }`\n\n**get** `/api/v2/organizations/{organization_id}/grants`\n\nList the grants on an organization and its projects, newest first.\n\nAnyone in the organization can list their own grants (`user_id` set to their ID, no\n`email`). Listing anyone else's needs a role on the organization.\n\n### Parameters\n\n- `organization_id: string`\n\n- `email?: string`\n  Only this pending invitation's grants.\n\n- `include_total?: boolean`\n  Include `total_size`, the count of matching items. Adds latency, so leave it off unless you need it.\n\n- `page_size?: number`\n  Number of items per page\n\n- `page_token?: string`\n  Cursor from the previous page's `next_page_token`.\n\n- `project_id?: string`\n  Only grants on this project.\n\n- `scope_type?: 'organization' | 'project'`\n  Only grants on the organization, or only grants on its projects.\n\n- `user_id?: string`\n  Only this user's grants.\n\n### Returns\n\n- `{ id: string; created_at: string; principal: { email: string; type?: 'invite'; } | { user_id: string; email?: string; type?: 'user'; }; role: 'admin' | 'agent_viewer' | 'viewer' | 'viewer_v2'; scope: { organization_id: string; type?: 'organization'; } | { project_id: string; type?: 'project'; }; updated_at: string; }`\n  A role one principal holds on an organization or one of its projects.\n\n  - `id: string`\n  - `created_at: string`\n  - `principal: { email: string; type?: 'invite'; } | { user_id: string; email?: string; type?: 'user'; }`\n  - `role: 'admin' | 'agent_viewer' | 'viewer' | 'viewer_v2'`\n  - `scope: { organization_id: string; type?: 'organization'; } | { project_id: string; type?: 'project'; }`\n  - `updated_at: string`\n\n### Example\n\n```typescript\nimport LlamaCloud from '@llamaindex/llama-cloud';\n\nconst client = new LlamaCloud();\n\n// Automatically fetches more pages as needed.\nfor await (const grant of client.organizations.grants.list('182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e')) {\n  console.log(grant);\n}\n```",
+    perLanguage: {
+      python: {
+        method: 'organizations.grants.list',
+        example:
+          'import os\nfrom llama_cloud import LlamaCloud\n\nclient = LlamaCloud(\n    api_key=os.environ.get("LLAMA_CLOUD_API_KEY"),  # This is the default and can be omitted\n)\npage = client.organizations.grants.list(\n    organization_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",\n)\npage = page.items[0]\nprint(page.id)',
+      },
+      go: {
+        method: 'client.Organizations.Grants.List',
+        example:
+          'package main\n\nimport (\n\t"context"\n\t"fmt"\n\n\t"github.com/run-llama/llama-parse-go"\n\t"github.com/run-llama/llama-parse-go/option"\n)\n\nfunc main() {\n\tclient := llamacloud.NewClient(\n\t\toption.WithAPIKey("My API Key"),\n\t)\n\tpage, err := client.Organizations.Grants.List(\n\t\tcontext.TODO(),\n\t\t"182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",\n\t\tllamacloud.OrganizationGrantListParams{},\n\t)\n\tif err != nil {\n\t\tpanic(err.Error())\n\t}\n\tfmt.Printf("%+v\\n", page)\n}\n',
+      },
+      java: {
+        method: 'organizations().grants().list',
+        example:
+          'package ai.llamaindex.llamacloud.example;\n\nimport ai.llamaindex.llamacloud.client.LlamaCloudClient;\nimport ai.llamaindex.llamacloud.client.okhttp.LlamaCloudOkHttpClient;\nimport ai.llamaindex.llamacloud.models.organizations.grants.GrantListPage;\nimport ai.llamaindex.llamacloud.models.organizations.grants.GrantListParams;\n\npublic final class Main {\n    private Main() {}\n\n    public static void main(String[] args) {\n        LlamaCloudClient client = LlamaCloudOkHttpClient.fromEnv();\n\n        GrantListPage page = client.organizations().grants().list("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e");\n    }\n}',
+      },
+      csharp: {
+        method: 'Organizations.Grants.List',
+        example:
+          'GrantListParams parameters = new()\n{\n    OrganizationID = "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"\n};\n\nvar page = await client.Organizations.Grants.List(parameters);\nawait foreach (var item in page.Paginate())\n{\n    Console.WriteLine(item);\n}',
+      },
+      typescript: {
+        method: 'client.organizations.grants.list',
+        example:
+          "import LlamaCloud from '@llamaindex/llama-cloud';\n\nconst client = new LlamaCloud({\n  apiKey: process.env['LLAMA_CLOUD_API_KEY'], // This is the default and can be omitted\n});\n\n// Automatically fetches more pages as needed.\nfor await (const grant of client.organizations.grants.list(\n  '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',\n)) {\n  console.log(grant.id);\n}",
+      },
+      http: {
+        example:
+          'curl https://api.cloud.llamaindex.ai/api/v2/organizations/$ORGANIZATION_ID/grants \\\n    -H "Authorization: Bearer $LLAMA_CLOUD_API_KEY"',
+      },
+      cli: {
+        method: 'grants list',
+        example:
+          "llp organizations:grants list \\\n  --api-key 'My API Key' \\\n  --organization-id 182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+      },
+    },
+  },
+  {
+    name: 'create',
+    endpoint: '/api/v2/organizations/{organization_id}/grants',
+    httpMethod: 'post',
+    summary: 'Create Grant',
+    description:
+      "Grant a member a role on the organization or one of its projects.\n\nReturns 409 when the member already holds a role at that scope; change that grant instead.\nNeeds the `admin` role on the organization: other members get 404, as if it didn't exist,\nand a project-scoped API key gets 403.",
+    stainlessPath: '(resource) organizations.grants > (method) create',
+    qualified: 'client.organizations.grants.create',
+    params: [
+      'organization_id: string;',
+      "role: 'admin' | 'viewer_v2';",
+      'email?: string;',
+      'project_id?: string;',
+      'user_id?: string;',
+    ],
+    response:
+      "{ id: string; created_at: string; principal: { email: string; type?: 'invite'; } | { user_id: string; email?: string; type?: 'user'; }; role: 'admin' | 'agent_viewer' | 'viewer' | 'viewer_v2'; scope: { organization_id: string; type?: 'organization'; } | { project_id: string; type?: 'project'; }; updated_at: string; }",
+    markdown:
+      "## create\n\n`client.organizations.grants.create(organization_id: string, role: 'admin' | 'viewer_v2', email?: string, project_id?: string, user_id?: string): { id: string; created_at: string; principal: invite_principal | user_principal; role: 'admin' | 'agent_viewer' | 'viewer' | 'viewer_v2'; scope: organization_scope | project_scope; updated_at: string; }`\n\n**post** `/api/v2/organizations/{organization_id}/grants`\n\nGrant a member a role on the organization or one of its projects.\n\nReturns 409 when the member already holds a role at that scope; change that grant instead.\nNeeds the `admin` role on the organization: other members get 404, as if it didn't exist,\nand a project-scoped API key gets 403.\n\n### Parameters\n\n- `organization_id: string`\n\n- `role: 'admin' | 'viewer_v2'`\n  The role to grant.\n\n- `email?: string`\n  A pending invitation's email address. Set this or `user_id`.\n\n- `project_id?: string`\n  The project to grant the role on. Omit it to grant the role on the organization.\n\n- `user_id?: string`\n  The member to grant the role to. Set this or `email`.\n\n### Returns\n\n- `{ id: string; created_at: string; principal: { email: string; type?: 'invite'; } | { user_id: string; email?: string; type?: 'user'; }; role: 'admin' | 'agent_viewer' | 'viewer' | 'viewer_v2'; scope: { organization_id: string; type?: 'organization'; } | { project_id: string; type?: 'project'; }; updated_at: string; }`\n  A role one principal holds on an organization or one of its projects.\n\n  - `id: string`\n  - `created_at: string`\n  - `principal: { email: string; type?: 'invite'; } | { user_id: string; email?: string; type?: 'user'; }`\n  - `role: 'admin' | 'agent_viewer' | 'viewer' | 'viewer_v2'`\n  - `scope: { organization_id: string; type?: 'organization'; } | { project_id: string; type?: 'project'; }`\n  - `updated_at: string`\n\n### Example\n\n```typescript\nimport LlamaCloud from '@llamaindex/llama-cloud';\n\nconst client = new LlamaCloud();\n\nconst grant = await client.organizations.grants.create('182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e', { role: 'viewer_v2' });\n\nconsole.log(grant);\n```",
+    perLanguage: {
+      python: {
+        method: 'organizations.grants.create',
+        example:
+          'import os\nfrom llama_cloud import LlamaCloud\n\nclient = LlamaCloud(\n    api_key=os.environ.get("LLAMA_CLOUD_API_KEY"),  # This is the default and can be omitted\n)\ngrant = client.organizations.grants.create(\n    organization_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",\n    role="viewer_v2",\n)\nprint(grant.id)',
+      },
+      go: {
+        method: 'client.Organizations.Grants.New',
+        example:
+          'package main\n\nimport (\n\t"context"\n\t"fmt"\n\n\t"github.com/run-llama/llama-parse-go"\n\t"github.com/run-llama/llama-parse-go/option"\n)\n\nfunc main() {\n\tclient := llamacloud.NewClient(\n\t\toption.WithAPIKey("My API Key"),\n\t)\n\tgrant, err := client.Organizations.Grants.New(\n\t\tcontext.TODO(),\n\t\t"182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",\n\t\tllamacloud.OrganizationGrantNewParams{\n\t\t\tRole: llamacloud.OrganizationGrantNewParamsRoleViewerV2,\n\t\t},\n\t)\n\tif err != nil {\n\t\tpanic(err.Error())\n\t}\n\tfmt.Printf("%+v\\n", grant.ID)\n}\n',
+      },
+      java: {
+        method: 'organizations().grants().create',
+        example:
+          'package ai.llamaindex.llamacloud.example;\n\nimport ai.llamaindex.llamacloud.client.LlamaCloudClient;\nimport ai.llamaindex.llamacloud.client.okhttp.LlamaCloudOkHttpClient;\nimport ai.llamaindex.llamacloud.models.organizations.grants.Grant;\nimport ai.llamaindex.llamacloud.models.organizations.grants.GrantCreateParams;\n\npublic final class Main {\n    private Main() {}\n\n    public static void main(String[] args) {\n        LlamaCloudClient client = LlamaCloudOkHttpClient.fromEnv();\n\n        GrantCreateParams params = GrantCreateParams.builder()\n            .organizationId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")\n            .role(GrantCreateParams.Role.VIEWER_V2)\n            .build();\n        Grant grant = client.organizations().grants().create(params);\n    }\n}',
+      },
+      csharp: {
+        method: 'Organizations.Grants.Create',
+        example:
+          'GrantCreateParams parameters = new()\n{\n    OrganizationID = "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",\n    Role = Role.ViewerV2,\n};\n\nvar grant = await client.Organizations.Grants.Create(parameters);\n\nConsole.WriteLine(grant);',
+      },
+      typescript: {
+        method: 'client.organizations.grants.create',
+        example:
+          "import LlamaCloud from '@llamaindex/llama-cloud';\n\nconst client = new LlamaCloud({\n  apiKey: process.env['LLAMA_CLOUD_API_KEY'], // This is the default and can be omitted\n});\n\nconst grant = await client.organizations.grants.create('182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e', {\n  role: 'viewer_v2',\n});\n\nconsole.log(grant.id);",
+      },
+      http: {
+        example:
+          'curl https://api.cloud.llamaindex.ai/api/v2/organizations/$ORGANIZATION_ID/grants \\\n    -H \'Content-Type: application/json\' \\\n    -H "Authorization: Bearer $LLAMA_CLOUD_API_KEY" \\\n    -d \'{\n          "role": "viewer_v2",\n          "email": "teammate@example.com",\n          "project_id": "9b1f2c3d-4e5f-4a6b-8c7d-0e1f2a3b4c5d",\n          "user_id": "user_2abc"\n        }\'',
+      },
+      cli: {
+        method: 'grants create',
+        example:
+          "llp organizations:grants create \\\n  --api-key 'My API Key' \\\n  --organization-id 182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e \\\n  --role viewer_v2",
+      },
+    },
+  },
+  {
+    name: 'update',
+    endpoint: '/api/v2/organizations/{organization_id}/grants/{grant_id}',
+    httpMethod: 'put',
+    summary: 'Update Grant',
+    description:
+      "Change the role a grant holds.\n\nNeeds the `admin` role on the organization: other members get 404, as if it didn't exist,\nand a project-scoped API key gets 403.",
+    stainlessPath: '(resource) organizations.grants > (method) update',
+    qualified: 'client.organizations.grants.update',
+    params: ['organization_id: string;', 'grant_id: string;', "role: 'admin' | 'viewer_v2';"],
+    response:
+      "{ id: string; created_at: string; principal: { email: string; type?: 'invite'; } | { user_id: string; email?: string; type?: 'user'; }; role: 'admin' | 'agent_viewer' | 'viewer' | 'viewer_v2'; scope: { organization_id: string; type?: 'organization'; } | { project_id: string; type?: 'project'; }; updated_at: string; }",
+    markdown:
+      "## update\n\n`client.organizations.grants.update(organization_id: string, grant_id: string, role: 'admin' | 'viewer_v2'): { id: string; created_at: string; principal: invite_principal | user_principal; role: 'admin' | 'agent_viewer' | 'viewer' | 'viewer_v2'; scope: organization_scope | project_scope; updated_at: string; }`\n\n**put** `/api/v2/organizations/{organization_id}/grants/{grant_id}`\n\nChange the role a grant holds.\n\nNeeds the `admin` role on the organization: other members get 404, as if it didn't exist,\nand a project-scoped API key gets 403.\n\n### Parameters\n\n- `organization_id: string`\n\n- `grant_id: string`\n\n- `role: 'admin' | 'viewer_v2'`\n  The new role.\n\n### Returns\n\n- `{ id: string; created_at: string; principal: { email: string; type?: 'invite'; } | { user_id: string; email?: string; type?: 'user'; }; role: 'admin' | 'agent_viewer' | 'viewer' | 'viewer_v2'; scope: { organization_id: string; type?: 'organization'; } | { project_id: string; type?: 'project'; }; updated_at: string; }`\n  A role one principal holds on an organization or one of its projects.\n\n  - `id: string`\n  - `created_at: string`\n  - `principal: { email: string; type?: 'invite'; } | { user_id: string; email?: string; type?: 'user'; }`\n  - `role: 'admin' | 'agent_viewer' | 'viewer' | 'viewer_v2'`\n  - `scope: { organization_id: string; type?: 'organization'; } | { project_id: string; type?: 'project'; }`\n  - `updated_at: string`\n\n### Example\n\n```typescript\nimport LlamaCloud from '@llamaindex/llama-cloud';\n\nconst client = new LlamaCloud();\n\nconst grant = await client.organizations.grants.update('grant_id', { organization_id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e', role: 'admin' });\n\nconsole.log(grant);\n```",
+    perLanguage: {
+      python: {
+        method: 'organizations.grants.update',
+        example:
+          'import os\nfrom llama_cloud import LlamaCloud\n\nclient = LlamaCloud(\n    api_key=os.environ.get("LLAMA_CLOUD_API_KEY"),  # This is the default and can be omitted\n)\ngrant = client.organizations.grants.update(\n    grant_id="grant_id",\n    organization_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",\n    role="admin",\n)\nprint(grant.id)',
+      },
+      go: {
+        method: 'client.Organizations.Grants.Update',
+        example:
+          'package main\n\nimport (\n\t"context"\n\t"fmt"\n\n\t"github.com/run-llama/llama-parse-go"\n\t"github.com/run-llama/llama-parse-go/option"\n)\n\nfunc main() {\n\tclient := llamacloud.NewClient(\n\t\toption.WithAPIKey("My API Key"),\n\t)\n\tgrant, err := client.Organizations.Grants.Update(\n\t\tcontext.TODO(),\n\t\t"grant_id",\n\t\tllamacloud.OrganizationGrantUpdateParams{\n\t\t\tOrganizationID: "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",\n\t\t\tRole:           llamacloud.OrganizationGrantUpdateParamsRoleAdmin,\n\t\t},\n\t)\n\tif err != nil {\n\t\tpanic(err.Error())\n\t}\n\tfmt.Printf("%+v\\n", grant.ID)\n}\n',
+      },
+      java: {
+        method: 'organizations().grants().update',
+        example:
+          'package ai.llamaindex.llamacloud.example;\n\nimport ai.llamaindex.llamacloud.client.LlamaCloudClient;\nimport ai.llamaindex.llamacloud.client.okhttp.LlamaCloudOkHttpClient;\nimport ai.llamaindex.llamacloud.models.organizations.grants.Grant;\nimport ai.llamaindex.llamacloud.models.organizations.grants.GrantUpdateParams;\n\npublic final class Main {\n    private Main() {}\n\n    public static void main(String[] args) {\n        LlamaCloudClient client = LlamaCloudOkHttpClient.fromEnv();\n\n        GrantUpdateParams params = GrantUpdateParams.builder()\n            .organizationId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")\n            .grantId("grant_id")\n            .role(GrantUpdateParams.Role.ADMIN)\n            .build();\n        Grant grant = client.organizations().grants().update(params);\n    }\n}',
+      },
+      csharp: {
+        method: 'Organizations.Grants.Update',
+        example:
+          'GrantUpdateParams parameters = new()\n{\n    OrganizationID = "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",\n    GrantID = "grant_id",\n    Role = Role.Admin,\n};\n\nvar grant = await client.Organizations.Grants.Update(parameters);\n\nConsole.WriteLine(grant);',
+      },
+      typescript: {
+        method: 'client.organizations.grants.update',
+        example:
+          "import LlamaCloud from '@llamaindex/llama-cloud';\n\nconst client = new LlamaCloud({\n  apiKey: process.env['LLAMA_CLOUD_API_KEY'], // This is the default and can be omitted\n});\n\nconst grant = await client.organizations.grants.update('grant_id', {\n  organization_id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',\n  role: 'admin',\n});\n\nconsole.log(grant.id);",
+      },
+      http: {
+        example:
+          'curl https://api.cloud.llamaindex.ai/api/v2/organizations/$ORGANIZATION_ID/grants/$GRANT_ID \\\n    -X PUT \\\n    -H \'Content-Type: application/json\' \\\n    -H "Authorization: Bearer $LLAMA_CLOUD_API_KEY" \\\n    -d \'{\n          "role": "admin"\n        }\'',
+      },
+      cli: {
+        method: 'grants update',
+        example:
+          "llp organizations:grants update \\\n  --api-key 'My API Key' \\\n  --organization-id 182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e \\\n  --grant-id grant_id \\\n  --role admin",
+      },
+    },
+  },
+  {
+    name: 'delete',
+    endpoint: '/api/v2/organizations/{organization_id}/grants/{grant_id}',
+    httpMethod: 'delete',
+    summary: 'Delete Grant',
+    description:
+      "Delete a grant.\n\nReturns 409 when it is the member's last grant in the organization; remove the member instead.\nNeeds the `admin` role on the organization: other members get 404, as if it didn't exist,\nand a project-scoped API key gets 403.",
+    stainlessPath: '(resource) organizations.grants > (method) delete',
+    qualified: 'client.organizations.grants.delete',
+    params: ['organization_id: string;', 'grant_id: string;'],
+    markdown:
+      "## delete\n\n`client.organizations.grants.delete(organization_id: string, grant_id: string): void`\n\n**delete** `/api/v2/organizations/{organization_id}/grants/{grant_id}`\n\nDelete a grant.\n\nReturns 409 when it is the member's last grant in the organization; remove the member instead.\nNeeds the `admin` role on the organization: other members get 404, as if it didn't exist,\nand a project-scoped API key gets 403.\n\n### Parameters\n\n- `organization_id: string`\n\n- `grant_id: string`\n\n### Example\n\n```typescript\nimport LlamaCloud from '@llamaindex/llama-cloud';\n\nconst client = new LlamaCloud();\n\nawait client.organizations.grants.delete('grant_id', { organization_id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e' })\n```",
+    perLanguage: {
+      python: {
+        method: 'organizations.grants.delete',
+        example:
+          'import os\nfrom llama_cloud import LlamaCloud\n\nclient = LlamaCloud(\n    api_key=os.environ.get("LLAMA_CLOUD_API_KEY"),  # This is the default and can be omitted\n)\nclient.organizations.grants.delete(\n    grant_id="grant_id",\n    organization_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",\n)',
+      },
+      go: {
+        method: 'client.Organizations.Grants.Delete',
+        example:
+          'package main\n\nimport (\n\t"context"\n\n\t"github.com/run-llama/llama-parse-go"\n\t"github.com/run-llama/llama-parse-go/option"\n)\n\nfunc main() {\n\tclient := llamacloud.NewClient(\n\t\toption.WithAPIKey("My API Key"),\n\t)\n\terr := client.Organizations.Grants.Delete(\n\t\tcontext.TODO(),\n\t\t"grant_id",\n\t\tllamacloud.OrganizationGrantDeleteParams{\n\t\t\tOrganizationID: "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",\n\t\t},\n\t)\n\tif err != nil {\n\t\tpanic(err.Error())\n\t}\n}\n',
+      },
+      java: {
+        method: 'organizations().grants().delete',
+        example:
+          'package ai.llamaindex.llamacloud.example;\n\nimport ai.llamaindex.llamacloud.client.LlamaCloudClient;\nimport ai.llamaindex.llamacloud.client.okhttp.LlamaCloudOkHttpClient;\nimport ai.llamaindex.llamacloud.models.organizations.grants.GrantDeleteParams;\n\npublic final class Main {\n    private Main() {}\n\n    public static void main(String[] args) {\n        LlamaCloudClient client = LlamaCloudOkHttpClient.fromEnv();\n\n        GrantDeleteParams params = GrantDeleteParams.builder()\n            .organizationId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")\n            .grantId("grant_id")\n            .build();\n        client.organizations().grants().delete(params);\n    }\n}',
+      },
+      csharp: {
+        method: 'Organizations.Grants.Delete',
+        example:
+          'GrantDeleteParams parameters = new()\n{\n    OrganizationID = "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",\n    GrantID = "grant_id",\n};\n\nawait client.Organizations.Grants.Delete(parameters);',
+      },
+      typescript: {
+        method: 'client.organizations.grants.delete',
+        example:
+          "import LlamaCloud from '@llamaindex/llama-cloud';\n\nconst client = new LlamaCloud({\n  apiKey: process.env['LLAMA_CLOUD_API_KEY'], // This is the default and can be omitted\n});\n\nawait client.organizations.grants.delete('grant_id', {\n  organization_id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',\n});",
+      },
+      http: {
+        example:
+          'curl https://api.cloud.llamaindex.ai/api/v2/organizations/$ORGANIZATION_ID/grants/$GRANT_ID \\\n    -X DELETE \\\n    -H "Authorization: Bearer $LLAMA_CLOUD_API_KEY"',
+      },
+      cli: {
+        method: 'grants delete',
+        example:
+          "llp organizations:grants delete \\\n  --api-key 'My API Key' \\\n  --organization-id 182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e \\\n  --grant-id grant_id",
+      },
+    },
+  },
+  {
+    name: 'list',
+    endpoint: '/api/v2/roles',
+    httpMethod: 'get',
+    summary: 'List Roles',
+    description: 'List the roles a grant can hold on an organization or a project, and what each allows.',
+    stainlessPath: '(resource) roles > (method) list',
+    qualified: 'client.roles.list',
+    response:
+      "{ assignable: boolean; name: 'admin' | 'agent_viewer' | 'viewer' | 'viewer_v2'; permissions: string[]; scope_type: 'organization' | 'project'; }[]",
+    markdown:
+      "## list\n\n`client.roles.list(): object[]`\n\n**get** `/api/v2/roles`\n\nList the roles a grant can hold on an organization or a project, and what each allows.\n\n### Returns\n\n- `{ assignable: boolean; name: 'admin' | 'agent_viewer' | 'viewer' | 'viewer_v2'; permissions: string[]; scope_type: 'organization' | 'project'; }[]`\n\n### Example\n\n```typescript\nimport LlamaCloud from '@llamaindex/llama-cloud';\n\nconst client = new LlamaCloud();\n\nconst roleDefinitions = await client.roles.list();\n\nconsole.log(roleDefinitions);\n```",
+    perLanguage: {
+      python: {
+        method: 'roles.list',
+        example:
+          'import os\nfrom llama_cloud import LlamaCloud\n\nclient = LlamaCloud(\n    api_key=os.environ.get("LLAMA_CLOUD_API_KEY"),  # This is the default and can be omitted\n)\nrole_definitions = client.roles.list()\nprint(role_definitions)',
+      },
+      go: {
+        method: 'client.Roles.List',
+        example:
+          'package main\n\nimport (\n\t"context"\n\t"fmt"\n\n\t"github.com/run-llama/llama-parse-go"\n\t"github.com/run-llama/llama-parse-go/option"\n)\n\nfunc main() {\n\tclient := llamacloud.NewClient(\n\t\toption.WithAPIKey("My API Key"),\n\t)\n\troleDefinitions, err := client.Roles.List(context.TODO())\n\tif err != nil {\n\t\tpanic(err.Error())\n\t}\n\tfmt.Printf("%+v\\n", roleDefinitions)\n}\n',
+      },
+      java: {
+        method: 'roles().list',
+        example:
+          'package ai.llamaindex.llamacloud.example;\n\nimport ai.llamaindex.llamacloud.client.LlamaCloudClient;\nimport ai.llamaindex.llamacloud.client.okhttp.LlamaCloudOkHttpClient;\nimport ai.llamaindex.llamacloud.models.roles.RoleDefinition;\nimport ai.llamaindex.llamacloud.models.roles.RoleListParams;\n\npublic final class Main {\n    private Main() {}\n\n    public static void main(String[] args) {\n        LlamaCloudClient client = LlamaCloudOkHttpClient.fromEnv();\n\n        List<RoleDefinition> roleDefinitions = client.roles().list();\n    }\n}',
+      },
+      csharp: {
+        method: 'Roles.List',
+        example:
+          'RoleListParams parameters = new();\n\nvar roleDefinitions = await client.Roles.List(parameters);\n\nConsole.WriteLine(roleDefinitions);',
+      },
+      typescript: {
+        method: 'client.roles.list',
+        example:
+          "import LlamaCloud from '@llamaindex/llama-cloud';\n\nconst client = new LlamaCloud({\n  apiKey: process.env['LLAMA_CLOUD_API_KEY'], // This is the default and can be omitted\n});\n\nconst roleDefinitions = await client.roles.list();\n\nconsole.log(roleDefinitions);",
+      },
+      http: {
+        example:
+          'curl https://api.cloud.llamaindex.ai/api/v2/roles \\\n    -H "Authorization: Bearer $LLAMA_CLOUD_API_KEY"',
+      },
+      cli: {
+        method: 'roles list',
+        example: "llp roles list \\\n  --api-key 'My API Key'",
+      },
+    },
+  },
+  {
     name: 'list',
     endpoint: '/api/v1/data-sinks',
     httpMethod: 'get',
