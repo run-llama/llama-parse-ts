@@ -853,8 +853,9 @@ export namespace ParseV2Parameters {
       annotate_revisions?: boolean | null;
 
       /**
-       * Embed images directly in markdown as base64 data URIs instead of extracting them
-       * as separate files. Useful for self-contained markdown output
+       * Include Markdown image tags that reference the saved image files. The files are
+       * saved as `layout` images; get their download URLs with
+       * `expand=images_content_metadata`
        */
       inline_images?: boolean | null;
 
@@ -1014,13 +1015,13 @@ export namespace ParseV2Parameters {
     export interface Timeouts {
       /**
        * Base timeout for the job in seconds (max 7200 = 2 hours). This is the minimum
-       * time allowed regardless of document size
+       * time allowed regardless of document size. A value below 120 is treated as 120
        */
       base_in_seconds?: number | null;
 
       /**
        * Additional timeout per page in seconds (max 300 = 5 minutes). Total timeout =
-       * base + (this value × page count)
+       * base + (this value × page count). Applies only when base_in_seconds is set
        */
       extra_time_per_page_in_seconds?: number | null;
     }
