@@ -571,6 +571,11 @@ export interface ClassifyCreateResponse {
    * created bills only the classification: `parse_credits` is null.
    */
   usage?: ClassifyCreateResponse.Usage | null;
+
+  /**
+   * Advisory findings about the rules this job uses; empty when none.
+   */
+  warnings?: Array<ClassifyCreateResponse.Warning>;
 }
 
 export namespace ClassifyCreateResponse {
@@ -597,6 +602,26 @@ export namespace ClassifyCreateResponse {
      * Credits billed against the parse job Classify ran on the input file
      */
     parse_credits?: number | null;
+  }
+
+  /**
+   * Advisory finding about classify rules; the job still runs.
+   */
+  export interface Warning {
+    /**
+     * Rule that produced the warning.
+     */
+    code: 'catch_all_rule' | 'near_duplicate_description' | 'near_duplicate_type';
+
+    /**
+     * What is ambiguous and how to fix it.
+     */
+    message: string;
+
+    /**
+     * Types of the classify rules the warning concerns.
+     */
+    rule_types: Array<string>;
   }
 }
 
@@ -682,6 +707,11 @@ export interface ClassifyListResponse {
    * created bills only the classification: `parse_credits` is null.
    */
   usage?: ClassifyListResponse.Usage | null;
+
+  /**
+   * Advisory findings about the rules this job uses; empty when none.
+   */
+  warnings?: Array<ClassifyListResponse.Warning>;
 }
 
 export namespace ClassifyListResponse {
@@ -708,6 +738,26 @@ export namespace ClassifyListResponse {
      * Credits billed against the parse job Classify ran on the input file
      */
     parse_credits?: number | null;
+  }
+
+  /**
+   * Advisory finding about classify rules; the job still runs.
+   */
+  export interface Warning {
+    /**
+     * Rule that produced the warning.
+     */
+    code: 'catch_all_rule' | 'near_duplicate_description' | 'near_duplicate_type';
+
+    /**
+     * What is ambiguous and how to fix it.
+     */
+    message: string;
+
+    /**
+     * Types of the classify rules the warning concerns.
+     */
+    rule_types: Array<string>;
   }
 }
 
@@ -808,6 +858,11 @@ export interface ClassifyCancelResponse {
    * created bills only the classification: `parse_credits` is null.
    */
   usage?: ClassifyCancelResponse.Usage | null;
+
+  /**
+   * Advisory findings about the rules this job uses; empty when none.
+   */
+  warnings?: Array<ClassifyCancelResponse.Warning>;
 }
 
 export namespace ClassifyCancelResponse {
@@ -834,6 +889,26 @@ export namespace ClassifyCancelResponse {
      * Credits billed against the parse job Classify ran on the input file
      */
     parse_credits?: number | null;
+  }
+
+  /**
+   * Advisory finding about classify rules; the job still runs.
+   */
+  export interface Warning {
+    /**
+     * Rule that produced the warning.
+     */
+    code: 'catch_all_rule' | 'near_duplicate_description' | 'near_duplicate_type';
+
+    /**
+     * What is ambiguous and how to fix it.
+     */
+    message: string;
+
+    /**
+     * Types of the classify rules the warning concerns.
+     */
+    rule_types: Array<string>;
   }
 }
 
@@ -919,6 +994,11 @@ export interface ClassifyGetResponse {
    * created bills only the classification: `parse_credits` is null.
    */
   usage?: ClassifyGetResponse.Usage | null;
+
+  /**
+   * Advisory findings about the rules this job uses; empty when none.
+   */
+  warnings?: Array<ClassifyGetResponse.Warning>;
 }
 
 export namespace ClassifyGetResponse {
@@ -945,6 +1025,26 @@ export namespace ClassifyGetResponse {
      * Credits billed against the parse job Classify ran on the input file
      */
     parse_credits?: number | null;
+  }
+
+  /**
+   * Advisory finding about classify rules; the job still runs.
+   */
+  export interface Warning {
+    /**
+     * Rule that produced the warning.
+     */
+    code: 'catch_all_rule' | 'near_duplicate_description' | 'near_duplicate_type';
+
+    /**
+     * What is ambiguous and how to fix it.
+     */
+    message: string;
+
+    /**
+     * Types of the classify rules the warning concerns.
+     */
+    rule_types: Array<string>;
   }
 }
 
@@ -1030,6 +1130,11 @@ export interface ClassifyGetCompletionResponse {
    * created bills only the classification: `parse_credits` is null.
    */
   usage?: ClassifyGetCompletionResponse.Usage | null;
+
+  /**
+   * Advisory findings about the rules this job uses; empty when none.
+   */
+  warnings?: Array<ClassifyGetCompletionResponse.Warning>;
 }
 
 export namespace ClassifyGetCompletionResponse {
@@ -1056,6 +1161,26 @@ export namespace ClassifyGetCompletionResponse {
      * Credits billed against the parse job Classify ran on the input file
      */
     parse_credits?: number | null;
+  }
+
+  /**
+   * Advisory finding about classify rules; the job still runs.
+   */
+  export interface Warning {
+    /**
+     * Rule that produced the warning.
+     */
+    code: 'catch_all_rule' | 'near_duplicate_description' | 'near_duplicate_type';
+
+    /**
+     * What is ambiguous and how to fix it.
+     */
+    message: string;
+
+    /**
+     * Types of the classify rules the warning concerns.
+     */
+    rule_types: Array<string>;
   }
 }
 
