@@ -482,6 +482,11 @@ export interface ClassifyResult {
    * Matched rule type, or null if no rule matched
    */
   type: string | null;
+
+  /**
+   * True if the document was too long to read in full. Null if not recorded.
+   */
+  truncated?: boolean | null;
 }
 
 /**
