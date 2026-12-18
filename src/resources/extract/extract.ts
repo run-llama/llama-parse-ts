@@ -581,8 +581,8 @@ export interface ExtractV2Job {
   /**
    * Usage recorded against an extract job.
    *
-   * A parse job can back several extract jobs, so each of them reports that same
-   * parse cost in its total.
+   * A parse reused from an earlier job is billed once, on that job, so a job that
+   * reuses it reports 0 parse credits.
    */
   usage?: ExtractV2Job.Usage | null;
 }
@@ -603,8 +603,8 @@ export namespace ExtractV2Job {
   /**
    * Usage recorded against an extract job.
    *
-   * A parse job can back several extract jobs, so each of them reports that same
-   * parse cost in its total.
+   * A parse reused from an earlier job is billed once, on that job, so a job that
+   * reuses it reports 0 parse credits.
    */
   export interface Usage {
     /**
@@ -618,7 +618,8 @@ export namespace ExtractV2Job {
     extract_credits?: number | null;
 
     /**
-     * Credits billed against the parse job backing this extract job
+     * Credits billed for the parse this job ran; 0 when it reused an earlier job's
+     * parse
      */
     parse_credits?: number | null;
   }
