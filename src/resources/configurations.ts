@@ -856,6 +856,17 @@ export namespace ParseV2Parameters {
       annotate_revisions?: boolean | null;
 
       /**
+       * Show each chart as a Markdown image of its `layout` crop, with its description
+       * as alt text
+       */
+      charts_as_images?: boolean | null;
+
+      /**
+       * Show transcribed diagrams as Markdown images with their descriptions as alt text
+       */
+      diagrams_as_images?: boolean | null;
+
+      /**
        * Include Markdown image tags that reference the saved image files. The files are
        * saved as `layout` images; get their download URLs with
        * `expand=images_content_metadata`

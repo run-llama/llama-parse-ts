@@ -69,6 +69,8 @@ describe('resource parsing', () => {
           annotate_line_numbers: true,
           annotate_links: true,
           annotate_revisions: true,
+          charts_as_images: true,
+          diagrams_as_images: true,
           inline_images: true,
           tables: {
             compact_markdown_tables: true,
