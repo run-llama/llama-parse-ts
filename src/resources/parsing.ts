@@ -443,6 +443,13 @@ export interface CodeItem {
   bbox?: Array<BBox> | null;
 
   /**
+   * Agentic Max: a short generated description of the Mermaid diagram this code
+   * block holds, when no image item surrounds it. Model-written, not printed on the
+   * page; absent when not generated
+   */
+  description?: string | null;
+
+  /**
    * Programming language identifier
    */
   language?: string | null;
@@ -1963,6 +1970,12 @@ export interface ImageItem {
   bbox?: Array<BBox> | null;
 
   /**
+   * Agentic Max: a short generated description of the chart or diagram this image
+   * holds. Model-written, not printed on the page; absent when not generated
+   */
+  description?: string | null;
+
+  /**
    * Image item type
    */
   type?: 'image';
@@ -2335,6 +2348,19 @@ export interface TableItem {
   bbox?: Array<BBox> | null;
 
   /**
+   * Spreadsheet tables with input_options.spreadsheet.extract_cell_styles: each
+   * styled cell by address, with its text and background colors
+   */
+  cell_styles?: Array<TableItem.CellStyle> | null;
+
+  /**
+   * Agentic Max: a short generated description of the table or of the chart it was
+   * transcribed from. Model-written, not printed on the page; absent when not
+   * generated
+   */
+  description?: string | null;
+
+  /**
    * List of page numbers with tables that were merged into this table (e.g., [1, 2,
    * 3, 4])
    */
@@ -2359,6 +2385,88 @@ export interface TableItem {
 }
 
 export namespace TableItem {
+  /**
+   * A styled spreadsheet cell: the facts that differ from Excel's default look.
+   */
+  export interface CellStyle {
+    /**
+     * Cell address in the sheet, e.g. 'B3'
+     */
+    cell: string;
+
+    /**
+     * Cell fill color as lowercase #rrggbb, when the cell is filled
+     */
+    background_color?: string | null;
+
+    /**
+     * Bold text
+     */
+    bold?: boolean | null;
+
+    /**
+     * Text color as lowercase #rrggbb, when not the default black
+     */
+    color?: string | null;
+
+    /**
+     * Italic text
+     */
+    italic?: boolean | null;
+
+    /**
+     * A rich-text cell's runs, in order, when parts of its text differ in look
+     */
+    runs?: Array<CellStyle.Run> | null;
+
+    /**
+     * Struck-through text
+     */
+    strikethrough?: boolean | null;
+
+    /**
+     * Underlined text
+     */
+    underline?: boolean | null;
+  }
+
+  export namespace CellStyle {
+    /**
+     * One run of a rich-text spreadsheet cell: its text and the font it shows.
+     */
+    export interface Run {
+      /**
+       * The run's text
+       */
+      text: string;
+
+      /**
+       * Bold text
+       */
+      bold?: boolean | null;
+
+      /**
+       * Text color as lowercase #rrggbb, when not the default black
+       */
+      color?: string | null;
+
+      /**
+       * Italic text
+       */
+      italic?: boolean | null;
+
+      /**
+       * Struck-through text
+       */
+      strikethrough?: boolean | null;
+
+      /**
+       * Underlined text
+       */
+      underline?: boolean | null;
+    }
+  }
+
   export interface ParseConcern {
     /**
      * Human-readable details about the concern
@@ -2418,6 +2526,48 @@ export interface ParsingCreateResponse {
    * Creation datetime
    */
   created_at?: string | null;
+
+  /**
+   * Machine-readable failure reason when status is FAILED; null if it has no code
+   */
+  error_code?:
+    | 'AUTO_MODE_AND_COST_OPTIMIZER_CONFLICT'
+    | 'CONTENT_POLICY_REFUSAL'
+    | 'DOCUMENT_CONVERSION_ERROR'
+    | 'DOCUMENT_CONVERSION_TIMEOUT'
+    | 'DOCUMENT_TOO_LARGE'
+    | 'FILE_IS_CORRUPT'
+    | 'FILE_IS_EMPTY'
+    | 'INPUT_FILE_NOT_FOUND'
+    | 'INTERNAL_ERROR'
+    | 'INVALID_PAGE_RANGE'
+    | 'INVALID_TIER_VERSION_COMBINATION'
+    | 'JOB_EXPIRE'
+    | 'NO_DATA_FOUND_IN_FILE'
+    | 'OFFICE_FILE_IS_BROKEN'
+    | 'PAGE_FAILURE_TOLERANCE_EXCEEDED'
+    | 'PDF_IS_BROKEN'
+    | 'PDF_IS_PROTECTED'
+    | 'PROCESSING_SIZE_LIMIT_EXCEEDED'
+    | 'SPREADSHEET_PROCESSING_ERROR'
+    | 'TIMEOUT'
+    | 'UNSUPPORTED_FILE_TYPE'
+    | 'UNSUPPORTED_IMAGE_FORMAT'
+    | 'URL_ACCESS_FORBIDDEN'
+    | 'URL_BAD_REQUEST'
+    | 'URL_CLIENT_ERROR'
+    | 'URL_CONNECTION_ERROR'
+    | 'URL_DNS_ERROR'
+    | 'URL_FETCH_TIMEOUT'
+    | 'URL_GONE'
+    | 'URL_NOT_FOUND'
+    | 'URL_RATE_LIMITED'
+    | 'URL_REQUIRES_AUTH'
+    | 'URL_SERVER_ERROR'
+    | 'URL_TLS_ERROR'
+    | 'WORKER_CRASH'
+    | (string & {})
+    | null;
 
   /**
    * Error details when status is FAILED
@@ -2485,6 +2635,48 @@ export interface ParsingListResponse {
    * Creation datetime
    */
   created_at?: string | null;
+
+  /**
+   * Machine-readable failure reason when status is FAILED; null if it has no code
+   */
+  error_code?:
+    | 'AUTO_MODE_AND_COST_OPTIMIZER_CONFLICT'
+    | 'CONTENT_POLICY_REFUSAL'
+    | 'DOCUMENT_CONVERSION_ERROR'
+    | 'DOCUMENT_CONVERSION_TIMEOUT'
+    | 'DOCUMENT_TOO_LARGE'
+    | 'FILE_IS_CORRUPT'
+    | 'FILE_IS_EMPTY'
+    | 'INPUT_FILE_NOT_FOUND'
+    | 'INTERNAL_ERROR'
+    | 'INVALID_PAGE_RANGE'
+    | 'INVALID_TIER_VERSION_COMBINATION'
+    | 'JOB_EXPIRE'
+    | 'NO_DATA_FOUND_IN_FILE'
+    | 'OFFICE_FILE_IS_BROKEN'
+    | 'PAGE_FAILURE_TOLERANCE_EXCEEDED'
+    | 'PDF_IS_BROKEN'
+    | 'PDF_IS_PROTECTED'
+    | 'PROCESSING_SIZE_LIMIT_EXCEEDED'
+    | 'SPREADSHEET_PROCESSING_ERROR'
+    | 'TIMEOUT'
+    | 'UNSUPPORTED_FILE_TYPE'
+    | 'UNSUPPORTED_IMAGE_FORMAT'
+    | 'URL_ACCESS_FORBIDDEN'
+    | 'URL_BAD_REQUEST'
+    | 'URL_CLIENT_ERROR'
+    | 'URL_CONNECTION_ERROR'
+    | 'URL_DNS_ERROR'
+    | 'URL_FETCH_TIMEOUT'
+    | 'URL_GONE'
+    | 'URL_NOT_FOUND'
+    | 'URL_RATE_LIMITED'
+    | 'URL_REQUIRES_AUTH'
+    | 'URL_SERVER_ERROR'
+    | 'URL_TLS_ERROR'
+    | 'WORKER_CRASH'
+    | (string & {})
+    | null;
 
   /**
    * Error details when status is FAILED
@@ -2571,6 +2763,48 @@ export interface ParsingCancelResponse {
    * Creation datetime
    */
   created_at?: string | null;
+
+  /**
+   * Machine-readable failure reason when status is FAILED; null if it has no code
+   */
+  error_code?:
+    | 'AUTO_MODE_AND_COST_OPTIMIZER_CONFLICT'
+    | 'CONTENT_POLICY_REFUSAL'
+    | 'DOCUMENT_CONVERSION_ERROR'
+    | 'DOCUMENT_CONVERSION_TIMEOUT'
+    | 'DOCUMENT_TOO_LARGE'
+    | 'FILE_IS_CORRUPT'
+    | 'FILE_IS_EMPTY'
+    | 'INPUT_FILE_NOT_FOUND'
+    | 'INTERNAL_ERROR'
+    | 'INVALID_PAGE_RANGE'
+    | 'INVALID_TIER_VERSION_COMBINATION'
+    | 'JOB_EXPIRE'
+    | 'NO_DATA_FOUND_IN_FILE'
+    | 'OFFICE_FILE_IS_BROKEN'
+    | 'PAGE_FAILURE_TOLERANCE_EXCEEDED'
+    | 'PDF_IS_BROKEN'
+    | 'PDF_IS_PROTECTED'
+    | 'PROCESSING_SIZE_LIMIT_EXCEEDED'
+    | 'SPREADSHEET_PROCESSING_ERROR'
+    | 'TIMEOUT'
+    | 'UNSUPPORTED_FILE_TYPE'
+    | 'UNSUPPORTED_IMAGE_FORMAT'
+    | 'URL_ACCESS_FORBIDDEN'
+    | 'URL_BAD_REQUEST'
+    | 'URL_CLIENT_ERROR'
+    | 'URL_CONNECTION_ERROR'
+    | 'URL_DNS_ERROR'
+    | 'URL_FETCH_TIMEOUT'
+    | 'URL_GONE'
+    | 'URL_NOT_FOUND'
+    | 'URL_RATE_LIMITED'
+    | 'URL_REQUIRES_AUTH'
+    | 'URL_SERVER_ERROR'
+    | 'URL_TLS_ERROR'
+    | 'WORKER_CRASH'
+    | (string & {})
+    | null;
 
   /**
    * Error details when status is FAILED
@@ -2705,6 +2939,48 @@ export namespace ParsingGetResponse {
      * Creation datetime
      */
     created_at?: string | null;
+
+    /**
+     * Machine-readable failure reason when status is FAILED; null if it has no code
+     */
+    error_code?:
+      | 'AUTO_MODE_AND_COST_OPTIMIZER_CONFLICT'
+      | 'CONTENT_POLICY_REFUSAL'
+      | 'DOCUMENT_CONVERSION_ERROR'
+      | 'DOCUMENT_CONVERSION_TIMEOUT'
+      | 'DOCUMENT_TOO_LARGE'
+      | 'FILE_IS_CORRUPT'
+      | 'FILE_IS_EMPTY'
+      | 'INPUT_FILE_NOT_FOUND'
+      | 'INTERNAL_ERROR'
+      | 'INVALID_PAGE_RANGE'
+      | 'INVALID_TIER_VERSION_COMBINATION'
+      | 'JOB_EXPIRE'
+      | 'NO_DATA_FOUND_IN_FILE'
+      | 'OFFICE_FILE_IS_BROKEN'
+      | 'PAGE_FAILURE_TOLERANCE_EXCEEDED'
+      | 'PDF_IS_BROKEN'
+      | 'PDF_IS_PROTECTED'
+      | 'PROCESSING_SIZE_LIMIT_EXCEEDED'
+      | 'SPREADSHEET_PROCESSING_ERROR'
+      | 'TIMEOUT'
+      | 'UNSUPPORTED_FILE_TYPE'
+      | 'UNSUPPORTED_IMAGE_FORMAT'
+      | 'URL_ACCESS_FORBIDDEN'
+      | 'URL_BAD_REQUEST'
+      | 'URL_CLIENT_ERROR'
+      | 'URL_CONNECTION_ERROR'
+      | 'URL_DNS_ERROR'
+      | 'URL_FETCH_TIMEOUT'
+      | 'URL_GONE'
+      | 'URL_NOT_FOUND'
+      | 'URL_RATE_LIMITED'
+      | 'URL_REQUIRES_AUTH'
+      | 'URL_SERVER_ERROR'
+      | 'URL_TLS_ERROR'
+      | 'WORKER_CRASH'
+      | (string & {})
+      | null;
 
     /**
      * Error details when status is FAILED
@@ -3492,6 +3768,48 @@ export namespace ParsingGetCompletionResponse {
     created_at?: string | null;
 
     /**
+     * Machine-readable failure reason when status is FAILED; null if it has no code
+     */
+    error_code?:
+      | 'AUTO_MODE_AND_COST_OPTIMIZER_CONFLICT'
+      | 'CONTENT_POLICY_REFUSAL'
+      | 'DOCUMENT_CONVERSION_ERROR'
+      | 'DOCUMENT_CONVERSION_TIMEOUT'
+      | 'DOCUMENT_TOO_LARGE'
+      | 'FILE_IS_CORRUPT'
+      | 'FILE_IS_EMPTY'
+      | 'INPUT_FILE_NOT_FOUND'
+      | 'INTERNAL_ERROR'
+      | 'INVALID_PAGE_RANGE'
+      | 'INVALID_TIER_VERSION_COMBINATION'
+      | 'JOB_EXPIRE'
+      | 'NO_DATA_FOUND_IN_FILE'
+      | 'OFFICE_FILE_IS_BROKEN'
+      | 'PAGE_FAILURE_TOLERANCE_EXCEEDED'
+      | 'PDF_IS_BROKEN'
+      | 'PDF_IS_PROTECTED'
+      | 'PROCESSING_SIZE_LIMIT_EXCEEDED'
+      | 'SPREADSHEET_PROCESSING_ERROR'
+      | 'TIMEOUT'
+      | 'UNSUPPORTED_FILE_TYPE'
+      | 'UNSUPPORTED_IMAGE_FORMAT'
+      | 'URL_ACCESS_FORBIDDEN'
+      | 'URL_BAD_REQUEST'
+      | 'URL_CLIENT_ERROR'
+      | 'URL_CONNECTION_ERROR'
+      | 'URL_DNS_ERROR'
+      | 'URL_FETCH_TIMEOUT'
+      | 'URL_GONE'
+      | 'URL_NOT_FOUND'
+      | 'URL_RATE_LIMITED'
+      | 'URL_REQUIRES_AUTH'
+      | 'URL_SERVER_ERROR'
+      | 'URL_TLS_ERROR'
+      | 'WORKER_CRASH'
+      | (string & {})
+      | null;
+
+    /**
      * Error details when status is FAILED
      */
     error_message?: string | null;
@@ -4193,6 +4511,9 @@ export interface ParsingListVersionsResponse {
    * Versions for the agentic tier
    */
   agentic: Array<
+    | '2026-12-15'
+    | '2026-12-10'
+    | '2026-12-07'
     | '2026-12-01'
     | '2026-11-30'
     | '2026-11-22'
@@ -4256,6 +4577,9 @@ export interface ParsingListVersionsResponse {
    * Versions for the agentic_plus tier
    */
   agentic_plus: Array<
+    | '2026-12-14'
+    | '2026-12-12'
+    | '2026-12-11'
     | '2026-11-30'
     | '2026-11-27'
     | '2026-11-26'
@@ -4319,6 +4643,9 @@ export interface ParsingListVersionsResponse {
    * Versions for the cost_effective tier
    */
   cost_effective: Array<
+    | '2026-12-15'
+    | '2026-12-10'
+    | '2026-12-07'
     | '2026-12-01'
     | '2026-11-30'
     | '2026-11-24'
@@ -4397,13 +4724,13 @@ export interface ParsingCreateParams {
    * Current `latest` by tier:
    *
    * - `fast`: `2026-11-30`
-   * - `cost_effective`: `2026-12-01`
-   * - `agentic`: `2026-12-01`
-   * - `agentic_plus`: `2026-11-30`
+   * - `cost_effective`: `2026-12-15`
+   * - `agentic`: `2026-12-15`
+   * - `agentic_plus`: `2026-12-14`
    *
    * Full list: `GET /api/v2/parse/versions`.
    */
-  version: 'latest' | '2026-12-01' | '2026-11-30' | (string & {});
+  version: 'latest' | '2026-12-15' | '2026-12-14' | '2026-11-30' | (string & {});
 
   /**
    * Query param
@@ -4667,6 +4994,15 @@ export namespace ParsingCreateParams {
       detect_sub_tables_in_sheets?: boolean | null;
 
       /**
+       * Keep cell styling from .xlsx, .xlsm and .xls sheets. Bold, italic, strikethrough
+       * and underline are marked in table cells: &lt;b&gt;, &lt;i&gt;, &lt;s&gt;,
+       * &lt;u&gt; in HTML tables, which also carry text and background colors as the
+       * cell's style, and \*_, _, ~~, &lt;u&gt; in Markdown tables. Every styled cell is
+       * also listed on table items as cell_styles
+       */
+      extract_cell_styles?: boolean | null;
+
+      /**
        * Compute formula results instead of extracting formula text. Use when you need
        * calculated values rather than formula definitions
        */
@@ -4792,8 +5128,20 @@ export namespace ParsingCreateParams {
       annotate_revisions?: boolean | null;
 
       /**
-       * Embed images directly in markdown as base64 data URIs instead of extracting them
-       * as separate files. Useful for self-contained markdown output
+       * Show each chart as a Markdown image of its `layout` crop, with its description
+       * as alt text
+       */
+      charts_as_images?: boolean | null;
+
+      /**
+       * Show transcribed diagrams as Markdown images with their descriptions as alt text
+       */
+      diagrams_as_images?: boolean | null;
+
+      /**
+       * Include Markdown image tags that reference the saved image files. The files are
+       * saved as `layout` images; get their download URLs with
+       * `expand=images_content_metadata`
        */
       inline_images?: boolean | null;
 
@@ -4953,13 +5301,13 @@ export namespace ParsingCreateParams {
     export interface Timeouts {
       /**
        * Base timeout for the job in seconds (max 7200 = 2 hours). This is the minimum
-       * time allowed regardless of document size
+       * time allowed regardless of document size. A value below 120 is treated as 120
        */
       base_in_seconds?: number | null;
 
       /**
        * Additional timeout per page in seconds (max 300 = 5 minutes). Total timeout =
-       * base + (this value × page count)
+       * base + (this value × page count). Applies only when base_in_seconds is set
        */
       extra_time_per_page_in_seconds?: number | null;
     }
@@ -5315,13 +5663,13 @@ export namespace ParsingCreateParams {
          * Current `latest` by tier:
          *
          * - `fast`: `2026-11-30`
-         * - `cost_effective`: `2026-12-01`
-         * - `agentic`: `2026-12-01`
-         * - `agentic_plus`: `2026-11-30`
+         * - `cost_effective`: `2026-12-15`
+         * - `agentic`: `2026-12-15`
+         * - `agentic_plus`: `2026-12-14`
          *
          * Full list: `GET /api/v2/parse/versions`.
          */
-        version?: 'latest' | '2026-12-01' | '2026-11-30' | (string & {}) | null;
+        version?: 'latest' | '2026-12-15' | '2026-12-14' | '2026-11-30' | (string & {}) | null;
       }
 
       export namespace ParsingConf {

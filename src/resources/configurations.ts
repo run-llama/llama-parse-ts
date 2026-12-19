@@ -65,6 +65,9 @@ export class Configurations extends APIResource {
 
   /**
    * Delete a product configuration.
+   *
+   * Returns 409 and deletes nothing while the configuration is in use; the response
+   * lists what uses it.
    */
   delete(
     configID: string,
@@ -394,12 +397,16 @@ export interface ExtractV2Parameters {
   effort?: 'max' | null;
 
   /**
-   * Deprecated. Applies only to Agentic and Cost Effective versions 2.0 or earlier.
-   * Granularity of extraction: per_doc returns one object per document, per_page
-   * returns one object per page, per_table_row returns one object per table row.
-   * Agentic Plus supports per_doc only.
+   * Deprecated. Define repeating items as an array in data_schema instead of using
+   * per_page or per_table_row.
    */
   extraction_target?: 'per_doc' | 'per_page' | 'per_table_row';
+
+  /**
+   * The most Extract credits a Max effort job may bill per page, page price
+   * included. Requires effort 'max' on agentic_plus.
+   */
+  max_credits_per_page?: number | null;
 
   /**
    * Maximum number of pages to process. Omit for no limit.
@@ -447,7 +454,7 @@ export interface ExtractV2Parameters {
 
   /**
    * Extract tier: cost_effective (5 credits/page), agentic (15 credits/page),
-   * agentic_plus (50 credits/page), or turbo (35 credits/page)
+   * agentic_plus (50 credits/page), or turbo (10 credits/page)
    */
   tier?: 'agentic' | 'agentic_plus' | 'cost_effective' | 'turbo';
 
@@ -486,13 +493,13 @@ export interface ParseV2Parameters {
    * Current `latest` by tier:
    *
    * - `fast`: `2026-11-30`
-   * - `cost_effective`: `2026-12-01`
-   * - `agentic`: `2026-12-01`
-   * - `agentic_plus`: `2026-11-30`
+   * - `cost_effective`: `2026-12-15`
+   * - `agentic`: `2026-12-15`
+   * - `agentic_plus`: `2026-12-14`
    *
    * Full list: `GET /api/v2/parse/versions`.
    */
-  version: 'latest' | '2026-12-01' | '2026-11-30' | (string & {});
+  version: 'latest' | '2026-12-15' | '2026-12-14' | '2026-11-30' | (string & {});
 
   /**
    * Options for AI-powered parsing tiers (cost_effective, agentic, agentic_plus).
@@ -715,6 +722,15 @@ export namespace ParseV2Parameters {
       detect_sub_tables_in_sheets?: boolean | null;
 
       /**
+       * Keep cell styling from .xlsx, .xlsm and .xls sheets. Bold, italic, strikethrough
+       * and underline are marked in table cells: &lt;b&gt;, &lt;i&gt;, &lt;s&gt;,
+       * &lt;u&gt; in HTML tables, which also carry text and background colors as the
+       * cell's style, and \*_, _, ~~, &lt;u&gt; in Markdown tables. Every styled cell is
+       * also listed on table items as cell_styles
+       */
+      extract_cell_styles?: boolean | null;
+
+      /**
        * Compute formula results instead of extracting formula text. Use when you need
        * calculated values rather than formula definitions
        */
@@ -840,8 +856,20 @@ export namespace ParseV2Parameters {
       annotate_revisions?: boolean | null;
 
       /**
-       * Embed images directly in markdown as base64 data URIs instead of extracting them
-       * as separate files. Useful for self-contained markdown output
+       * Show each chart as a Markdown image of its `layout` crop, with its description
+       * as alt text
+       */
+      charts_as_images?: boolean | null;
+
+      /**
+       * Show transcribed diagrams as Markdown images with their descriptions as alt text
+       */
+      diagrams_as_images?: boolean | null;
+
+      /**
+       * Include Markdown image tags that reference the saved image files. The files are
+       * saved as `layout` images; get their download URLs with
+       * `expand=images_content_metadata`
        */
       inline_images?: boolean | null;
 
@@ -1001,13 +1029,13 @@ export namespace ParseV2Parameters {
     export interface Timeouts {
       /**
        * Base timeout for the job in seconds (max 7200 = 2 hours). This is the minimum
-       * time allowed regardless of document size
+       * time allowed regardless of document size. A value below 120 is treated as 120
        */
       base_in_seconds?: number | null;
 
       /**
        * Additional timeout per page in seconds (max 300 = 5 minutes). Total timeout =
-       * base + (this value × page count)
+       * base + (this value × page count). Applies only when base_in_seconds is set
        */
       extra_time_per_page_in_seconds?: number | null;
     }
@@ -1363,13 +1391,13 @@ export namespace ParseV2Parameters {
          * Current `latest` by tier:
          *
          * - `fast`: `2026-11-30`
-         * - `cost_effective`: `2026-12-01`
-         * - `agentic`: `2026-12-01`
-         * - `agentic_plus`: `2026-11-30`
+         * - `cost_effective`: `2026-12-15`
+         * - `agentic`: `2026-12-15`
+         * - `agentic_plus`: `2026-12-14`
          *
          * Full list: `GET /api/v2/parse/versions`.
          */
-        version?: 'latest' | '2026-12-01' | '2026-11-30' | (string & {}) | null;
+        version?: 'latest' | '2026-12-15' | '2026-12-14' | '2026-11-30' | (string & {}) | null;
       }
 
       export namespace ParsingConf {

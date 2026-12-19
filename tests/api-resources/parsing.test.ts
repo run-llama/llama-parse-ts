@@ -55,6 +55,7 @@ describe('resource parsing', () => {
         },
         spreadsheet: {
           detect_sub_tables_in_sheets: true,
+          extract_cell_styles: true,
           force_formula_computation_in_sheets: true,
           include_hidden_sheets: true,
         },
@@ -68,6 +69,8 @@ describe('resource parsing', () => {
           annotate_line_numbers: true,
           annotate_links: true,
           annotate_revisions: true,
+          charts_as_images: true,
+          diagrams_as_images: true,
           inline_images: true,
           tables: {
             compact_markdown_tables: true,

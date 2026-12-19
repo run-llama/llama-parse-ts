@@ -1,5 +1,8 @@
 // File manually added for polling utilities. See CONTRIBUTING.md for details.
 
+import { APIUserAbortError } from './error';
+import { isAbortError } from '../internal/errors';
+
 /**
  * Backoff strategy for polling intervals
  * - "constant": Keep the same polling interval
@@ -10,21 +13,32 @@ export type BackoffStrategy = 'constant' | 'linear' | 'exponential';
 
 /**
  * Raised when polling times out before completion.
+ *
+ * `jobState` holds the last job state read, so the caller can keep waiting on or cancel a job
+ * that `run()` or `parse()` created. It is the product's get response: the job itself for
+ * Extract, Classify and Split (`jobState.id`), and the parse result for Parse (`jobState.job.id`).
  */
 export class PollingTimeoutError extends Error {
-  constructor(message: string) {
+  readonly jobState: unknown;
+
+  constructor(message: string, jobState?: unknown) {
     super(message);
     this.name = 'PollingTimeoutError';
+    this.jobState = jobState;
   }
 }
 
 /**
- * Raised when a job fails during polling.
+ * Raised when a job fails or is cancelled during polling. `jobState` holds the job state that
+ * ended the wait, shaped as on {@link PollingTimeoutError}.
  */
 export class PollingError extends Error {
-  constructor(message: string) {
+  readonly jobState: unknown;
+
+  constructor(message: string, jobState?: unknown) {
     super(message);
     this.name = 'PollingError';
+    this.jobState = jobState;
   }
 }
 
@@ -151,7 +165,15 @@ export async function pollUntilComplete<T>(
         status = await longPollFn(hold);
         // Answered early: wait out the rest of the interval
         pause = Math.max(0, currentInterval - (Date.now() - askedAt) / 1000);
-      } catch {
+      } catch (err) {
+        // The caller aborted: end the wait now rather than after one more interval. An abort
+        // while the body downloads surfaces as the platform's AbortError; report it the same way.
+        if (err instanceof APIUserAbortError) {
+          throw err;
+        }
+        if (isAbortError(err)) {
+          throw new APIUserAbortError();
+        }
         // Fall back to polling
         longPollFn = undefined;
       }
@@ -173,13 +195,16 @@ export async function pollUntilComplete<T>(
     // Check if error
     if (isErrorFn(status)) {
       const errorMsg = getErrorMessageFn(status);
-      throw new PollingError(errorMsg);
+      throw new PollingError(errorMsg, status);
     }
 
     // Check timeout
     const elapsed = (Date.now() - startTime) / 1000;
     if (elapsed > timeout) {
-      throw new PollingTimeoutError(`Polling timed out after ${elapsed.toFixed(1)}s (timeout: ${timeout}s)`);
+      throw new PollingTimeoutError(
+        `Polling timed out after ${elapsed.toFixed(1)}s (timeout: ${timeout}s)`,
+        status,
+      );
     }
 
     // Print progress

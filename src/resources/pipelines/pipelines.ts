@@ -1416,6 +1416,11 @@ export interface Pipeline {
   data_sink?: DataSinksAPI.DataSink | null;
 
   /**
+   * Progress of the current deletion while the pipeline still exists.
+   */
+  deletion_status?: Pipeline.DeletionStatus | null;
+
+  /**
    * Schema for an embedding model config.
    */
   embedding_model_config?: Pipeline.EmbeddingModelConfig | null;
@@ -1530,6 +1535,21 @@ export namespace Pipeline {
      * Hash of the transform config.
      */
     transform_config_hash?: string | null;
+  }
+
+  /**
+   * Progress of the current deletion while the pipeline still exists.
+   */
+  export interface DeletionStatus {
+    /**
+     * Deletion is in progress, retrying automatically, or blocked.
+     */
+    state: 'DELETING' | 'FAILED' | 'RETRYING';
+
+    /**
+     * Why deletion stopped, or null while deletion is in progress.
+     */
+    reason?: 'STORE_ACCESS' | 'STORE_CONNECTION' | 'UNKNOWN' | null;
   }
 
   /**
@@ -1693,6 +1713,11 @@ export interface PipelineListItem {
   data_sink?: DataSinksAPI.DataSink | null;
 
   /**
+   * Progress of the current deletion while the pipeline still exists.
+   */
+  deletion_status?: PipelineListItem.DeletionStatus | null;
+
+  /**
    * Schema for an embedding model config.
    */
   embedding_model_config?: PipelineListItem.EmbeddingModelConfig | null;
@@ -1807,6 +1832,21 @@ export namespace PipelineListItem {
      * Hash of the transform config.
      */
     transform_config_hash?: string | null;
+  }
+
+  /**
+   * Progress of the current deletion while the pipeline still exists.
+   */
+  export interface DeletionStatus {
+    /**
+     * Deletion is in progress, retrying automatically, or blocked.
+     */
+    state: 'DELETING' | 'FAILED' | 'RETRYING';
+
+    /**
+     * Why deletion stopped, or null while deletion is in progress.
+     */
+    reason?: 'STORE_ACCESS' | 'STORE_CONNECTION' | 'UNKNOWN' | null;
   }
 
   /**
@@ -2126,6 +2166,11 @@ export interface PipelineListPaginatedResponse {
   created_at?: string | null;
 
   /**
+   * Progress of the current deletion while the pipeline still exists.
+   */
+  deletion_status?: PipelineListPaginatedResponse.DeletionStatus | null;
+
+  /**
    * The pipeline's current status.
    */
   status?: 'CREATED' | 'DELETING' | null;
@@ -2134,6 +2179,23 @@ export interface PipelineListPaginatedResponse {
    * Update datetime
    */
   updated_at?: string | null;
+}
+
+export namespace PipelineListPaginatedResponse {
+  /**
+   * Progress of the current deletion while the pipeline still exists.
+   */
+  export interface DeletionStatus {
+    /**
+     * Deletion is in progress, retrying automatically, or blocked.
+     */
+    state: 'DELETING' | 'FAILED' | 'RETRYING';
+
+    /**
+     * Why deletion stopped, or null while deletion is in progress.
+     */
+    reason?: 'STORE_ACCESS' | 'STORE_CONNECTION' | 'UNKNOWN' | null;
+  }
 }
 
 export interface PipelineListParams {
@@ -2328,7 +2390,7 @@ export interface PipelineUpdateParams {
   sparse_model_config?: SparseModelConfig | null;
 
   /**
-   * Body param: Status of the pipeline deployment.
+   * @deprecated Body param: Ignored; the server sets the pipeline's status.
    */
   status?: string | null;
 
