@@ -37,7 +37,7 @@ describe('resource parsing', () => {
         top: 0,
       },
       disable_cache: true,
-      fast_options: {},
+      fast_options: { preserve_typographic_punctuation: true },
       file_id: 'file_id',
       http_proxy: 'https:',
       input_options: {

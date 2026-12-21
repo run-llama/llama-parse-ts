@@ -532,10 +532,9 @@ export interface ParseV2Parameters {
    *
    * Fast tier uses deterministic algorithms for text extraction without AI
    * enhancement. It's the fastest and most cost-effective option, best suited for
-   * simple documents with standard layouts. Currently has no configurable options
-   * but reserved for future expansion.
+   * simple documents with standard layouts.
    */
-  fast_options?: unknown | null;
+  fast_options?: ParseV2Parameters.FastOptions | null;
 
   /**
    * Format-specific options (HTML, PDF, spreadsheet, presentation). Applied based on
@@ -619,6 +618,21 @@ export namespace ParseV2Parameters {
      * is excluded
      */
     top?: number | null;
+  }
+
+  /**
+   * Options for fast tier parsing (rule-based, no AI).
+   *
+   * Fast tier uses deterministic algorithms for text extraction without AI
+   * enhancement. It's the fastest and most cost-effective option, best suited for
+   * simple documents with standard layouts.
+   */
+  export interface FastOptions {
+    /**
+     * Keep curly quotes, dashes and minus signs from the PDF text layer instead of
+     * ASCII forms.
+     */
+    preserve_typographic_punctuation?: boolean;
   }
 
   /**

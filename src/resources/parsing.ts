@@ -4780,10 +4780,9 @@ export interface ParsingCreateParams {
    *
    * Fast tier uses deterministic algorithms for text extraction without AI
    * enhancement. It's the fastest and most cost-effective option, best suited for
-   * simple documents with standard layouts. Currently has no configurable options
-   * but reserved for future expansion.
+   * simple documents with standard layouts.
    */
-  fast_options?: unknown | null;
+  fast_options?: ParsingCreateParams.FastOptions | null;
 
   /**
    * Body param: ID of an existing file in the project to parse. Mutually exclusive
@@ -4891,6 +4890,21 @@ export namespace ParsingCreateParams {
      * is excluded
      */
     top?: number | null;
+  }
+
+  /**
+   * Options for fast tier parsing (rule-based, no AI).
+   *
+   * Fast tier uses deterministic algorithms for text extraction without AI
+   * enhancement. It's the fastest and most cost-effective option, best suited for
+   * simple documents with standard layouts.
+   */
+  export interface FastOptions {
+    /**
+     * Keep curly quotes, dashes and minus signs from the PDF text layer instead of
+     * ASCII forms.
+     */
+    preserve_typographic_punctuation?: boolean;
   }
 
   /**
