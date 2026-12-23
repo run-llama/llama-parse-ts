@@ -192,8 +192,9 @@ export namespace ConfigurationCreate {
     flatten_hierarchical_tables?: boolean;
 
     /**
-     * Deprecated: controlled by `tier`. Whether to generate additional metadata
-     * (title, description) for each extracted region. Honored only on `agentic`.
+     * @deprecated Deprecated: controlled by `tier`. Whether to generate additional
+     * metadata (title, description) for each extracted region. Honored only on
+     * `agentic`.
      */
     generate_additional_metadata?: boolean;
 
@@ -209,7 +210,7 @@ export namespace ConfigurationCreate {
     sheet_names?: Array<string> | null;
 
     /**
-     * Deprecated: controlled by `tier`. Optional specialization mode for
+     * @deprecated Deprecated: controlled by `tier`. Optional specialization mode for
      * domain-specific extraction. Supported values: 'financial-standard',
      * 'financial-enhanced', 'financial-precise'. Default None uses the general-purpose
      * pipeline. Honored only on `agentic`.
@@ -217,8 +218,9 @@ export namespace ConfigurationCreate {
     specialization?: string | null;
 
     /**
-     * Deprecated: controlled by `tier`. Influences how likely similar-looking regions
-     * are merged into a single table. Honored only on `agentic`.
+     * @deprecated Deprecated: controlled by `tier`. Influences how likely
+     * similar-looking regions are merged into a single table. Honored only on
+     * `agentic`.
      */
     table_merge_sensitivity?: 'strong' | 'weak';
 
@@ -229,8 +231,8 @@ export namespace ConfigurationCreate {
     tier?: 'agentic' | 'cost_effective';
 
     /**
-     * Deprecated: controlled by `tier`. Enables experimental processing. Honored only
-     * on `agentic`.
+     * @deprecated Deprecated: controlled by `tier`. Enables experimental processing.
+     * Honored only on `agentic`.
      */
     use_experimental_processing?: boolean;
   }
@@ -305,8 +307,9 @@ export namespace ConfigurationResponse {
     flatten_hierarchical_tables?: boolean;
 
     /**
-     * Deprecated: controlled by `tier`. Whether to generate additional metadata
-     * (title, description) for each extracted region. Honored only on `agentic`.
+     * @deprecated Deprecated: controlled by `tier`. Whether to generate additional
+     * metadata (title, description) for each extracted region. Honored only on
+     * `agentic`.
      */
     generate_additional_metadata?: boolean;
 
@@ -322,7 +325,7 @@ export namespace ConfigurationResponse {
     sheet_names?: Array<string> | null;
 
     /**
-     * Deprecated: controlled by `tier`. Optional specialization mode for
+     * @deprecated Deprecated: controlled by `tier`. Optional specialization mode for
      * domain-specific extraction. Supported values: 'financial-standard',
      * 'financial-enhanced', 'financial-precise'. Default None uses the general-purpose
      * pipeline. Honored only on `agentic`.
@@ -330,8 +333,9 @@ export namespace ConfigurationResponse {
     specialization?: string | null;
 
     /**
-     * Deprecated: controlled by `tier`. Influences how likely similar-looking regions
-     * are merged into a single table. Honored only on `agentic`.
+     * @deprecated Deprecated: controlled by `tier`. Influences how likely
+     * similar-looking regions are merged into a single table. Honored only on
+     * `agentic`.
      */
     table_merge_sensitivity?: 'strong' | 'weak';
 
@@ -342,8 +346,8 @@ export namespace ConfigurationResponse {
     tier?: 'agentic' | 'cost_effective';
 
     /**
-     * Deprecated: controlled by `tier`. Enables experimental processing. Honored only
-     * on `agentic`.
+     * @deprecated Deprecated: controlled by `tier`. Enables experimental processing.
+     * Honored only on `agentic`.
      */
     use_experimental_processing?: boolean;
   }
@@ -397,8 +401,8 @@ export interface ExtractV2Parameters {
   effort?: 'max' | null;
 
   /**
-   * Deprecated. Define repeating items as an array in data_schema instead of using
-   * per_page or per_table_row.
+   * @deprecated Deprecated. Define repeating items as an array in data_schema
+   * instead of using per_page or per_table_row.
    */
   extraction_target?: 'per_doc' | 'per_page' | 'per_table_row';
 
@@ -1736,8 +1740,9 @@ export namespace ConfigurationCreateParams {
     flatten_hierarchical_tables?: boolean;
 
     /**
-     * Deprecated: controlled by `tier`. Whether to generate additional metadata
-     * (title, description) for each extracted region. Honored only on `agentic`.
+     * @deprecated Deprecated: controlled by `tier`. Whether to generate additional
+     * metadata (title, description) for each extracted region. Honored only on
+     * `agentic`.
      */
     generate_additional_metadata?: boolean;
 
@@ -1753,7 +1758,7 @@ export namespace ConfigurationCreateParams {
     sheet_names?: Array<string> | null;
 
     /**
-     * Deprecated: controlled by `tier`. Optional specialization mode for
+     * @deprecated Deprecated: controlled by `tier`. Optional specialization mode for
      * domain-specific extraction. Supported values: 'financial-standard',
      * 'financial-enhanced', 'financial-precise'. Default None uses the general-purpose
      * pipeline. Honored only on `agentic`.
@@ -1761,8 +1766,9 @@ export namespace ConfigurationCreateParams {
     specialization?: string | null;
 
     /**
-     * Deprecated: controlled by `tier`. Influences how likely similar-looking regions
-     * are merged into a single table. Honored only on `agentic`.
+     * @deprecated Deprecated: controlled by `tier`. Influences how likely
+     * similar-looking regions are merged into a single table. Honored only on
+     * `agentic`.
      */
     table_merge_sensitivity?: 'strong' | 'weak';
 
@@ -1773,8 +1779,8 @@ export namespace ConfigurationCreateParams {
     tier?: 'agentic' | 'cost_effective';
 
     /**
-     * Deprecated: controlled by `tier`. Enables experimental processing. Honored only
-     * on `agentic`.
+     * @deprecated Deprecated: controlled by `tier`. Enables experimental processing.
+     * Honored only on `agentic`.
      */
     use_experimental_processing?: boolean;
   }
@@ -1861,8 +1867,9 @@ export namespace ConfigurationUpdateParams {
     flatten_hierarchical_tables?: boolean;
 
     /**
-     * Deprecated: controlled by `tier`. Whether to generate additional metadata
-     * (title, description) for each extracted region. Honored only on `agentic`.
+     * @deprecated Deprecated: controlled by `tier`. Whether to generate additional
+     * metadata (title, description) for each extracted region. Honored only on
+     * `agentic`.
      */
     generate_additional_metadata?: boolean;
 
@@ -1878,7 +1885,7 @@ export namespace ConfigurationUpdateParams {
     sheet_names?: Array<string> | null;
 
     /**
-     * Deprecated: controlled by `tier`. Optional specialization mode for
+     * @deprecated Deprecated: controlled by `tier`. Optional specialization mode for
      * domain-specific extraction. Supported values: 'financial-standard',
      * 'financial-enhanced', 'financial-precise'. Default None uses the general-purpose
      * pipeline. Honored only on `agentic`.
@@ -1886,8 +1893,9 @@ export namespace ConfigurationUpdateParams {
     specialization?: string | null;
 
     /**
-     * Deprecated: controlled by `tier`. Influences how likely similar-looking regions
-     * are merged into a single table. Honored only on `agentic`.
+     * @deprecated Deprecated: controlled by `tier`. Influences how likely
+     * similar-looking regions are merged into a single table. Honored only on
+     * `agentic`.
      */
     table_merge_sensitivity?: 'strong' | 'weak';
 
@@ -1898,8 +1906,8 @@ export namespace ConfigurationUpdateParams {
     tier?: 'agentic' | 'cost_effective';
 
     /**
-     * Deprecated: controlled by `tier`. Enables experimental processing. Honored only
-     * on `agentic`.
+     * @deprecated Deprecated: controlled by `tier`. Enables experimental processing.
+     * Honored only on `agentic`.
      */
     use_experimental_processing?: boolean;
   }

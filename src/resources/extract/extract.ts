@@ -400,8 +400,8 @@ export interface ExtractConfiguration {
   effort?: 'max' | null;
 
   /**
-   * Deprecated. Define repeating items as an array in data_schema instead of using
-   * per_page or per_table_row.
+   * @deprecated Deprecated. Define repeating items as an array in data_schema
+   * instead of using per_page or per_table_row.
    */
   extraction_target?: 'per_doc' | 'per_page' | 'per_table_row';
 
@@ -822,14 +822,15 @@ export interface ExtractedFieldMetadata {
   } | null;
 
   /**
-   * Deprecated. Per-page metadata when extraction_target is per_page.
+   * @deprecated Deprecated. Per-page metadata when extraction_target is per_page.
    */
   page_metadata?: Array<{
     [key: string]: { [key: string]: unknown } | Array<unknown> | string | number | boolean | null;
   }> | null;
 
   /**
-   * Deprecated. Per-row metadata when extraction_target is per_table_row.
+   * @deprecated Deprecated. Per-row metadata when extraction_target is
+   * per_table_row.
    */
   row_metadata?: Array<{
     [key: string]: { [key: string]: unknown } | Array<unknown> | string | number | boolean | null;
