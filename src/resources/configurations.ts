@@ -922,7 +922,9 @@ export namespace ParseV2Parameters {
         /**
          * Output tables as markdown pipe tables instead of HTML &lt;table&gt; tags.
          * Markdown tables are simpler but cannot represent complex structures like merged
-         * cells
+         * cells. On the `fast` tier and for uploaded Markdown files, tables can be pipe
+         * tables even when this is `false` or unset. Ignored when `tables_as_spreadsheet`
+         * is enabled
          */
         output_tables_as_markdown?: boolean | null;
       }
