@@ -378,8 +378,8 @@ export interface IndexCreateParams {
   store_attachments?: Array<string> | null;
 
   /**
-   * Body param: How often to re-run the sync. One of: manual, daily,
-   * on_source_change. Defaults to manual.
+   * Body param: How often to re-run the sync. One of: manual, on_source_change.
+   * Defaults to manual.
    */
   sync_frequency?: string;
 

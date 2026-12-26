@@ -120,7 +120,8 @@ export namespace ExtractAgent {
     extraction_mode?: 'BALANCED' | 'FAST' | 'MULTIMODAL' | 'PREMIUM';
 
     /**
-     * The extraction target specified.
+     * @deprecated Deprecated. Define repeating items as an array in data_schema
+     * instead of using PER_PAGE or PER_TABLE_ROW.
      */
     extraction_target?: 'PER_DOC' | 'PER_PAGE' | 'PER_TABLE_ROW';
 
@@ -135,7 +136,7 @@ export namespace ExtractAgent {
     invalidate_cache?: boolean;
 
     /**
-     * DEPRECATED: Whether to use fast mode for multimodal extraction.
+     * @deprecated DEPRECATED: Whether to use fast mode for multimodal extraction.
      */
     multimodal_fast_mode?: boolean;
 

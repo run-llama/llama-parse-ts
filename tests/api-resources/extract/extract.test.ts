@@ -38,6 +38,7 @@ describe('resource extract', () => {
         disable_cache: true,
         effort: 'max',
         extraction_target: 'per_doc',
+        max_credits_per_page: 300,
         max_pages: 10,
         parse_config_id: 'cfg-11111111-2222-3333-4444-555555555555',
         parse_tier: 'fast',

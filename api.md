@@ -153,16 +153,6 @@ Methods:
 - <code title="post /api/v2/extract/{job_id}/review/reopen">client.extract.review.<a href="./src/resources/extract/review.ts">reopen</a>(jobID, { ...params }) -> ExtractReview</code>
 - <code title="get /api/v2/extract/{job_id}/review/events">client.extract.review.<a href="./src/resources/extract/review.ts">listEvents</a>(jobID, { ...params }) -> ExtractReviewEventsPaginatedCursor</code>
 
-# Classifier
-
-## Jobs
-
-Types:
-
-- <code><a href="./src/resources/classifier/jobs.ts">ClassifierRule</a></code>
-- <code><a href="./src/resources/classifier/jobs.ts">ClassifyJob</a></code>
-- <code><a href="./src/resources/classifier/jobs.ts">ClassifyParsingConfiguration</a></code>
-
 # Batches
 
 Types:
@@ -262,6 +252,46 @@ Methods:
 
 - <code title="get /api/v2/projects">client.v2Projects.<a href="./src/resources/v2-projects.ts">list</a>({ ...params }) -> V2ProjectListResponsesPaginatedCursor</code>
 - <code title="get /api/v2/projects/{project_id}">client.v2Projects.<a href="./src/resources/v2-projects.ts">get</a>(projectID, { ...params }) -> V2ProjectGetResponse</code>
+
+# Organizations
+
+## Users
+
+Types:
+
+- <code><a href="./src/resources/organizations/users.ts">MemberAccess</a></code>
+
+Methods:
+
+- <code title="put /api/v2/organizations/{organization_id}/users/{user_id}/access">client.organizations.users.<a href="./src/resources/organizations/users.ts">setAccess</a>(userID, { ...params }) -> MemberAccess</code>
+
+## Grants
+
+Types:
+
+- <code><a href="./src/resources/organizations/grants.ts">Grant</a></code>
+- <code><a href="./src/resources/organizations/grants.ts">InvitePrincipal</a></code>
+- <code><a href="./src/resources/organizations/grants.ts">OrganizationScope</a></code>
+- <code><a href="./src/resources/organizations/grants.ts">ProjectScope</a></code>
+- <code><a href="./src/resources/organizations/grants.ts">UserPrincipal</a></code>
+
+Methods:
+
+- <code title="get /api/v2/organizations/{organization_id}/grants">client.organizations.grants.<a href="./src/resources/organizations/grants.ts">list</a>(organizationID, { ...params }) -> GrantsPaginatedCursor</code>
+- <code title="post /api/v2/organizations/{organization_id}/grants">client.organizations.grants.<a href="./src/resources/organizations/grants.ts">create</a>(organizationID, { ...params }) -> Grant</code>
+- <code title="put /api/v2/organizations/{organization_id}/grants/{grant_id}">client.organizations.grants.<a href="./src/resources/organizations/grants.ts">update</a>(grantID, { ...params }) -> Grant</code>
+- <code title="delete /api/v2/organizations/{organization_id}/grants/{grant_id}">client.organizations.grants.<a href="./src/resources/organizations/grants.ts">delete</a>(grantID, { ...params }) -> void</code>
+
+# Roles
+
+Types:
+
+- <code><a href="./src/resources/roles.ts">RoleDefinition</a></code>
+- <code><a href="./src/resources/roles.ts">RoleListResponse</a></code>
+
+Methods:
+
+- <code title="get /api/v2/roles">client.roles.<a href="./src/resources/roles.ts">list</a>() -> RoleListResponse</code>
 
 # DataSinks
 

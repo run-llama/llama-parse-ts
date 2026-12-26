@@ -12,7 +12,7 @@ export class Classify extends APIResource {
    * Create a classify job.
    *
    * Classifies a document against a set of rules. Set `file_input` to a file ID
-   * (`dfl-...`) or parse job ID (`pjb-...`), and provide either inline
+   * (`dfl-...`) or a completed parse job ID (`pjb-...`), and provide either inline
    * `configuration` with rules or a `configuration_id` referencing a saved preset.
    *
    * Each rule has a `type` (the label to assign) and a `description` (natural
@@ -164,7 +164,7 @@ export class Classify extends APIResource {
    * @param options - Polling configuration and request options
    * @returns The completed classify job
    * @throws {PollingTimeoutError} If the job doesn't complete within the timeout period
-   * @throws {PollingError} If the job fails
+   * @throws {PollingError} If the job fails or is cancelled
    *
    * @example
    * ```typescript
@@ -200,7 +200,7 @@ export class Classify extends APIResource {
     };
 
     const isError = (job: ClassifyGetResponse): boolean => {
-      return job.status === 'FAILED';
+      return job.status === 'FAILED' || job.status === 'CANCELLED';
     };
 
     const getErrorMessage = (job: ClassifyGetResponse): string => {
@@ -237,7 +237,7 @@ export class Classify extends APIResource {
    * @param options - Polling configuration and request options
    * @returns The completed classify job with result populated
    * @throws {PollingTimeoutError} If the job doesn't complete within the timeout period
-   * @throws {PollingError} If the job fails
+   * @throws {PollingError} If the job fails or is cancelled
    *
    * @example
    * ```typescript
@@ -482,6 +482,11 @@ export interface ClassifyResult {
    * Matched rule type, or null if no rule matched
    */
   type: string | null;
+
+  /**
+   * True if the document was too long to read in full. Null if not recorded.
+   */
+  truncated?: boolean | null;
 }
 
 /**
@@ -561,22 +566,33 @@ export interface ClassifyCreateResponse {
   /**
    * Usage recorded against a classify job.
    *
-   * Classify bills through the parse job it runs on a file input, so that parse
-   * job's credits are the whole total. A job run on a parse job you created bills
-   * nothing of its own: `parse_credits` is null and `credits` is 0.
+   * A job on a file input totals the classification and the parse job Classify ran;
+   * `credits` stays null until both are recorded. A job run on a parse job you
+   * created bills only the classification: `parse_credits` is null.
    */
   usage?: ClassifyCreateResponse.Usage | null;
+
+  /**
+   * Advisory findings about the rules this job uses; empty when none.
+   */
+  warnings?: Array<ClassifyCreateResponse.Warning>;
 }
 
 export namespace ClassifyCreateResponse {
   /**
    * Usage recorded against a classify job.
    *
-   * Classify bills through the parse job it runs on a file input, so that parse
-   * job's credits are the whole total. A job run on a parse job you created bills
-   * nothing of its own: `parse_credits` is null and `credits` is 0.
+   * A job on a file input totals the classification and the parse job Classify ran;
+   * `credits` stays null until both are recorded. A job run on a parse job you
+   * created bills only the classification: `parse_credits` is null.
    */
   export interface Usage {
+    /**
+     * Credits billed for the classification itself. 0 when not charged; null until
+     * recorded.
+     */
+    classify_credits?: number | null;
+
     /**
      * Total credits billed against this job. Null until billing has recorded it.
      */
@@ -586,6 +602,26 @@ export namespace ClassifyCreateResponse {
      * Credits billed against the parse job Classify ran on the input file
      */
     parse_credits?: number | null;
+  }
+
+  /**
+   * Advisory finding about classify rules; the job still runs.
+   */
+  export interface Warning {
+    /**
+     * Rule that produced the warning.
+     */
+    code: 'catch_all_rule' | 'near_duplicate_description' | 'near_duplicate_type';
+
+    /**
+     * What is ambiguous and how to fix it.
+     */
+    message: string;
+
+    /**
+     * Types of the classify rules the warning concerns.
+     */
+    rule_types: Array<string>;
   }
 }
 
@@ -666,22 +702,33 @@ export interface ClassifyListResponse {
   /**
    * Usage recorded against a classify job.
    *
-   * Classify bills through the parse job it runs on a file input, so that parse
-   * job's credits are the whole total. A job run on a parse job you created bills
-   * nothing of its own: `parse_credits` is null and `credits` is 0.
+   * A job on a file input totals the classification and the parse job Classify ran;
+   * `credits` stays null until both are recorded. A job run on a parse job you
+   * created bills only the classification: `parse_credits` is null.
    */
   usage?: ClassifyListResponse.Usage | null;
+
+  /**
+   * Advisory findings about the rules this job uses; empty when none.
+   */
+  warnings?: Array<ClassifyListResponse.Warning>;
 }
 
 export namespace ClassifyListResponse {
   /**
    * Usage recorded against a classify job.
    *
-   * Classify bills through the parse job it runs on a file input, so that parse
-   * job's credits are the whole total. A job run on a parse job you created bills
-   * nothing of its own: `parse_credits` is null and `credits` is 0.
+   * A job on a file input totals the classification and the parse job Classify ran;
+   * `credits` stays null until both are recorded. A job run on a parse job you
+   * created bills only the classification: `parse_credits` is null.
    */
   export interface Usage {
+    /**
+     * Credits billed for the classification itself. 0 when not charged; null until
+     * recorded.
+     */
+    classify_credits?: number | null;
+
     /**
      * Total credits billed against this job. Null until billing has recorded it.
      */
@@ -691,6 +738,26 @@ export namespace ClassifyListResponse {
      * Credits billed against the parse job Classify ran on the input file
      */
     parse_credits?: number | null;
+  }
+
+  /**
+   * Advisory finding about classify rules; the job still runs.
+   */
+  export interface Warning {
+    /**
+     * Rule that produced the warning.
+     */
+    code: 'catch_all_rule' | 'near_duplicate_description' | 'near_duplicate_type';
+
+    /**
+     * What is ambiguous and how to fix it.
+     */
+    message: string;
+
+    /**
+     * Types of the classify rules the warning concerns.
+     */
+    rule_types: Array<string>;
   }
 }
 
@@ -786,22 +853,33 @@ export interface ClassifyCancelResponse {
   /**
    * Usage recorded against a classify job.
    *
-   * Classify bills through the parse job it runs on a file input, so that parse
-   * job's credits are the whole total. A job run on a parse job you created bills
-   * nothing of its own: `parse_credits` is null and `credits` is 0.
+   * A job on a file input totals the classification and the parse job Classify ran;
+   * `credits` stays null until both are recorded. A job run on a parse job you
+   * created bills only the classification: `parse_credits` is null.
    */
   usage?: ClassifyCancelResponse.Usage | null;
+
+  /**
+   * Advisory findings about the rules this job uses; empty when none.
+   */
+  warnings?: Array<ClassifyCancelResponse.Warning>;
 }
 
 export namespace ClassifyCancelResponse {
   /**
    * Usage recorded against a classify job.
    *
-   * Classify bills through the parse job it runs on a file input, so that parse
-   * job's credits are the whole total. A job run on a parse job you created bills
-   * nothing of its own: `parse_credits` is null and `credits` is 0.
+   * A job on a file input totals the classification and the parse job Classify ran;
+   * `credits` stays null until both are recorded. A job run on a parse job you
+   * created bills only the classification: `parse_credits` is null.
    */
   export interface Usage {
+    /**
+     * Credits billed for the classification itself. 0 when not charged; null until
+     * recorded.
+     */
+    classify_credits?: number | null;
+
     /**
      * Total credits billed against this job. Null until billing has recorded it.
      */
@@ -811,6 +889,26 @@ export namespace ClassifyCancelResponse {
      * Credits billed against the parse job Classify ran on the input file
      */
     parse_credits?: number | null;
+  }
+
+  /**
+   * Advisory finding about classify rules; the job still runs.
+   */
+  export interface Warning {
+    /**
+     * Rule that produced the warning.
+     */
+    code: 'catch_all_rule' | 'near_duplicate_description' | 'near_duplicate_type';
+
+    /**
+     * What is ambiguous and how to fix it.
+     */
+    message: string;
+
+    /**
+     * Types of the classify rules the warning concerns.
+     */
+    rule_types: Array<string>;
   }
 }
 
@@ -891,22 +989,33 @@ export interface ClassifyGetResponse {
   /**
    * Usage recorded against a classify job.
    *
-   * Classify bills through the parse job it runs on a file input, so that parse
-   * job's credits are the whole total. A job run on a parse job you created bills
-   * nothing of its own: `parse_credits` is null and `credits` is 0.
+   * A job on a file input totals the classification and the parse job Classify ran;
+   * `credits` stays null until both are recorded. A job run on a parse job you
+   * created bills only the classification: `parse_credits` is null.
    */
   usage?: ClassifyGetResponse.Usage | null;
+
+  /**
+   * Advisory findings about the rules this job uses; empty when none.
+   */
+  warnings?: Array<ClassifyGetResponse.Warning>;
 }
 
 export namespace ClassifyGetResponse {
   /**
    * Usage recorded against a classify job.
    *
-   * Classify bills through the parse job it runs on a file input, so that parse
-   * job's credits are the whole total. A job run on a parse job you created bills
-   * nothing of its own: `parse_credits` is null and `credits` is 0.
+   * A job on a file input totals the classification and the parse job Classify ran;
+   * `credits` stays null until both are recorded. A job run on a parse job you
+   * created bills only the classification: `parse_credits` is null.
    */
   export interface Usage {
+    /**
+     * Credits billed for the classification itself. 0 when not charged; null until
+     * recorded.
+     */
+    classify_credits?: number | null;
+
     /**
      * Total credits billed against this job. Null until billing has recorded it.
      */
@@ -916,6 +1025,26 @@ export namespace ClassifyGetResponse {
      * Credits billed against the parse job Classify ran on the input file
      */
     parse_credits?: number | null;
+  }
+
+  /**
+   * Advisory finding about classify rules; the job still runs.
+   */
+  export interface Warning {
+    /**
+     * Rule that produced the warning.
+     */
+    code: 'catch_all_rule' | 'near_duplicate_description' | 'near_duplicate_type';
+
+    /**
+     * What is ambiguous and how to fix it.
+     */
+    message: string;
+
+    /**
+     * Types of the classify rules the warning concerns.
+     */
+    rule_types: Array<string>;
   }
 }
 
@@ -996,22 +1125,33 @@ export interface ClassifyGetCompletionResponse {
   /**
    * Usage recorded against a classify job.
    *
-   * Classify bills through the parse job it runs on a file input, so that parse
-   * job's credits are the whole total. A job run on a parse job you created bills
-   * nothing of its own: `parse_credits` is null and `credits` is 0.
+   * A job on a file input totals the classification and the parse job Classify ran;
+   * `credits` stays null until both are recorded. A job run on a parse job you
+   * created bills only the classification: `parse_credits` is null.
    */
   usage?: ClassifyGetCompletionResponse.Usage | null;
+
+  /**
+   * Advisory findings about the rules this job uses; empty when none.
+   */
+  warnings?: Array<ClassifyGetCompletionResponse.Warning>;
 }
 
 export namespace ClassifyGetCompletionResponse {
   /**
    * Usage recorded against a classify job.
    *
-   * Classify bills through the parse job it runs on a file input, so that parse
-   * job's credits are the whole total. A job run on a parse job you created bills
-   * nothing of its own: `parse_credits` is null and `credits` is 0.
+   * A job on a file input totals the classification and the parse job Classify ran;
+   * `credits` stays null until both are recorded. A job run on a parse job you
+   * created bills only the classification: `parse_credits` is null.
    */
   export interface Usage {
+    /**
+     * Credits billed for the classification itself. 0 when not charged; null until
+     * recorded.
+     */
+    classify_credits?: number | null;
+
     /**
      * Total credits billed against this job. Null until billing has recorded it.
      */
@@ -1021,6 +1161,26 @@ export namespace ClassifyGetCompletionResponse {
      * Credits billed against the parse job Classify ran on the input file
      */
     parse_credits?: number | null;
+  }
+
+  /**
+   * Advisory finding about classify rules; the job still runs.
+   */
+  export interface Warning {
+    /**
+     * Rule that produced the warning.
+     */
+    code: 'catch_all_rule' | 'near_duplicate_description' | 'near_duplicate_type';
+
+    /**
+     * What is ambiguous and how to fix it.
+     */
+    message: string;
+
+    /**
+     * Types of the classify rules the warning concerns.
+     */
+    rule_types: Array<string>;
   }
 }
 
