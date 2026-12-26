@@ -377,14 +377,15 @@ export interface ExtractV2Parameters {
   advanced_citations?: boolean;
 
   /**
-   * Include citations in results. Returned under `extract_metadata` (auto-included
-   * when set). Text-level on `turbo` (no bounding boxes).
+   * Include citations in results. Returned under `extract_metadata` when you read
+   * the job with `expand=extract_metadata`. Text-level on `turbo` (no bounding
+   * boxes).
    */
   cite_sources?: boolean;
 
   /**
-   * Include confidence scores in results. Returned under `extract_metadata`
-   * (auto-included when set).
+   * Include confidence scores in results. Returned under `extract_metadata` when you
+   * read the job with `expand=extract_metadata`.
    */
   confidence_scores?: boolean;
 
