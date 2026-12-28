@@ -108,6 +108,12 @@ export interface ClassifyV2Parameters {
    * Parsing configuration for classify jobs.
    */
   parsing_configuration?: ClassifyV2Parameters.ParsingConfiguration | null;
+
+  /**
+   * Classify version to run, such as '1.0.1'. Omit or use 'latest' for the newest
+   * release.
+   */
+  version?: string | null;
 }
 
 export namespace ClassifyV2Parameters {
