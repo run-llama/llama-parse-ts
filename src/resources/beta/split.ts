@@ -271,6 +271,12 @@ export interface SplitSegmentResponse {
    * `input_options.presentation.include_hidden_slides`.
    */
   pages: Array<number>;
+
+  /**
+   * Beta: 0-1 confidence, lower means review first. Not a probability. Null if not
+   * computed.
+   */
+  confidence?: number | null;
 }
 
 /**
