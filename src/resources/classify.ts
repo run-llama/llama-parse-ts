@@ -294,6 +294,12 @@ export interface ClassifyConfiguration {
   rules: Array<ClassifyConfiguration.Rule>;
 
   /**
+   * Whether the result type may be null. 'include' (default) allows it; 'forbid'
+   * requires a rule type.
+   */
+  allow_no_match?: 'forbid' | 'include' | null;
+
+  /**
    * Classify execution mode
    */
   mode?: 'FAST';
