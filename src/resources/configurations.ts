@@ -1630,6 +1630,11 @@ export interface SplitV1Parameters {
   product_type: 'split_v1';
 
   /**
+   * Disable reuse and storage of Split results.
+   */
+  disable_cache?: boolean;
+
+  /**
    * Saved parse configuration ID to control how the document is parsed before
    * splitting. Takes precedence over parse_tier. Configurations that restrict pages
    * (`target_pages` or `max_pages` on the parse configuration) are rejected: split

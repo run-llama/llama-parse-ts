@@ -516,6 +516,11 @@ export namespace SplitCreateParams {
     categories: Array<SplitAPI.SplitCategory>;
 
     /**
+     * Disable reuse and storage of Split results.
+     */
+    disable_cache?: boolean;
+
+    /**
      * Strategy for splitting documents.
      */
     splitting_strategy?: Configuration.SplittingStrategy;
