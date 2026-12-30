@@ -46,7 +46,7 @@ describe('resource parsing', () => {
           remove_fixed_elements: true,
           remove_navigation_elements: true,
         },
-        image: { camera_photo_correction: true },
+        image: { camera_photo_correction: true, page_dewarp: true },
         pdf: {},
         presentation: {
           include_hidden_slides: true,

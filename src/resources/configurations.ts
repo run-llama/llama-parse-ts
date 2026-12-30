@@ -718,6 +718,12 @@ export namespace ParseV2Parameters {
        * look like clean scans are left untouched
        */
       camera_photo_correction?: boolean | null;
+
+      /**
+       * Flatten curled, tilted or small photo and scan pages before parsing
+       * (`cost_effective` and `agentic` only)
+       */
+      page_dewarp?: boolean | null;
     }
 
     /**
