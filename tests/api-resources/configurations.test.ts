@@ -34,6 +34,7 @@ describe('resource configurations', () => {
         product_type: 'classify_v2',
         rules: [{ description: 'contains invoice number, line items, and total amount', type: 'invoice' }],
         allow_no_match: 'forbid',
+        disable_cache: true,
         mode: 'FAST',
         parsing_configuration: {
           lang: 'en',

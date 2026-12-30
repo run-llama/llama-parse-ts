@@ -106,6 +106,11 @@ export interface ClassifyV2Parameters {
   allow_no_match?: 'forbid' | 'include' | null;
 
   /**
+   * Disable reuse and storage of Classify results
+   */
+  disable_cache?: boolean;
+
+  /**
    * Classify execution mode
    */
   mode?: 'FAST';
