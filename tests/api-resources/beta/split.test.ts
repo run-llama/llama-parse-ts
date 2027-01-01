@@ -28,6 +28,7 @@ describe('resource split', () => {
       project_id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
       configuration: {
         categories: [{ name: 'x', description: 'x' }],
+        disable_cache: true,
         splitting_strategy: {
           allow_uncategorized: 'forbid',
           custom_instructions: 'Start a new segment at every signature page.',

@@ -80,7 +80,7 @@ export class Split extends APIResource {
    * @param options - Additional request options
    * @returns The completed SplitGetResponse with result populated
    * @throws {PollingTimeoutError} If the job doesn't complete within the timeout period
-   * @throws {PollingError} If the job fails
+   * @throws {PollingError} If the job fails or is cancelled
    *
    * @example
    * ```typescript
@@ -127,7 +127,7 @@ export class Split extends APIResource {
         return this.get(splitJobID, queryParams, options);
       },
       (job) => job.status === 'completed',
-      (job) => job.status === 'failed',
+      (job) => job.status === 'failed' || job.status === 'cancelled',
       (job) => {
         const errorParts = [`Split job ${splitJobID} failed with status: ${job.status}`];
         if (job.error_message) {
@@ -152,7 +152,7 @@ export class Split extends APIResource {
    * @param options - Request options
    * @returns The completed SplitGetResponse with result containing segments
    * @throws {PollingTimeoutError} If the job doesn't complete within the timeout period
-   * @throws {PollingError} If the job fails
+   * @throws {PollingError} If the job fails or is cancelled
    *
    * @example
    * ```typescript
@@ -271,6 +271,12 @@ export interface SplitSegmentResponse {
    * `input_options.presentation.include_hidden_slides`.
    */
   pages: Array<number>;
+
+  /**
+   * Beta: 0-1 confidence, lower means review first. Not a probability. Null if not
+   * computed.
+   */
+  confidence?: number | null;
 }
 
 /**
@@ -508,6 +514,11 @@ export namespace SplitCreateParams {
      * reserved unless allow_uncategorized is 'forbid'.
      */
     categories: Array<SplitAPI.SplitCategory>;
+
+    /**
+     * Disable reuse and storage of Split results.
+     */
+    disable_cache?: boolean;
 
     /**
      * Strategy for splitting documents.

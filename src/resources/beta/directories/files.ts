@@ -490,6 +490,11 @@ export interface FileAddParams {
 }
 
 export interface FileListParams extends PaginatedCursorParams {
+  /**
+   * Filter by specific directory file IDs (max 200).
+   */
+  directory_file_ids?: Array<string> | null;
+
   display_name?: string | null;
 
   display_name_contains?: string | null;

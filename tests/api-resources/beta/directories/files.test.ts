@@ -51,6 +51,7 @@ describe('resource files', () => {
       client.beta.directories.files.list(
         'directory_id',
         {
+          directory_file_ids: ['string'],
           display_name: 'display_name',
           display_name_contains: 'display_name_contains',
           expand: ['string', 'string'],

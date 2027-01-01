@@ -37,7 +37,7 @@ describe('resource parsing', () => {
         top: 0,
       },
       disable_cache: true,
-      fast_options: {},
+      fast_options: { preserve_typographic_punctuation: true },
       file_id: 'file_id',
       http_proxy: 'https:',
       input_options: {
@@ -46,7 +46,7 @@ describe('resource parsing', () => {
           remove_fixed_elements: true,
           remove_navigation_elements: true,
         },
-        image: { camera_photo_correction: true },
+        image: { camera_photo_correction: true, page_dewarp: true },
         pdf: {},
         presentation: {
           include_hidden_slides: true,
@@ -55,6 +55,7 @@ describe('resource parsing', () => {
         },
         spreadsheet: {
           detect_sub_tables_in_sheets: true,
+          extract_cell_styles: true,
           force_formula_computation_in_sheets: true,
           include_hidden_sheets: true,
         },
@@ -68,6 +69,8 @@ describe('resource parsing', () => {
           annotate_line_numbers: true,
           annotate_links: true,
           annotate_revisions: true,
+          charts_as_images: true,
+          diagrams_as_images: true,
           inline_images: true,
           tables: {
             compact_markdown_tables: true,

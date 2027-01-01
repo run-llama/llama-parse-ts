@@ -216,6 +216,7 @@ import {
   RetrievalRetrieveParams,
   RetrievalRetrieveResponse,
 } from './resources/retrieval';
+import { RoleDefinition, RoleListResponse, Roles } from './resources/roles';
 import {
   Split,
   SplitCancelParams,
@@ -255,7 +256,6 @@ import {
 } from './resources/webhook-configs';
 import { Alpha } from './resources/alpha/alpha';
 import { Beta } from './resources/beta/beta';
-import { Classifier } from './resources/classifier/classifier';
 import {
   Extract,
   ExtractCancelParams,
@@ -279,6 +279,7 @@ import {
   ExtractValidateSchemaParams,
   ExtractedFieldMetadata,
 } from './resources/extract/extract';
+import { Organizations } from './resources/organizations/organizations';
 import {
   AdvancedModeTransformConfig,
   AutoTransformConfig,
@@ -1090,13 +1091,14 @@ export class LlamaCloud {
   split: API.Split = new API.Split(this);
   parsing: API.Parsing = new API.Parsing(this);
   extract: API.Extract = new API.Extract(this);
-  classifier: API.Classifier = new API.Classifier(this);
   batches: API.Batches = new API.Batches(this);
   classify: API.Classify = new API.Classify(this);
   configurations: API.Configurations = new API.Configurations(this);
   webhookConfigs: API.WebhookConfigs = new API.WebhookConfigs(this);
   projects: API.Projects = new API.Projects(this);
   v2Projects: API.V2Projects = new API.V2Projects(this);
+  organizations: API.Organizations = new API.Organizations(this);
+  roles: API.Roles = new API.Roles(this);
   dataSinks: API.DataSinks = new API.DataSinks(this);
   extractionAgents: API.ExtractionAgents = new API.ExtractionAgents(this);
   dataSources: API.DataSources = new API.DataSources(this);
@@ -1113,13 +1115,14 @@ LlamaCloud.Files = Files;
 LlamaCloud.Split = Split;
 LlamaCloud.Parsing = Parsing;
 LlamaCloud.Extract = Extract;
-LlamaCloud.Classifier = Classifier;
 LlamaCloud.Batches = Batches;
 LlamaCloud.Classify = Classify;
 LlamaCloud.Configurations = Configurations;
 LlamaCloud.WebhookConfigs = WebhookConfigs;
 LlamaCloud.Projects = Projects;
 LlamaCloud.V2Projects = V2Projects;
+LlamaCloud.Organizations = Organizations;
+LlamaCloud.Roles = Roles;
 LlamaCloud.DataSinks = DataSinks;
 LlamaCloud.ExtractionAgents = ExtractionAgents;
 LlamaCloud.DataSources = DataSources;
@@ -1270,8 +1273,6 @@ export declare namespace LlamaCloud {
     type ExtractGenerateSchemaParams as ExtractGenerateSchemaParams,
   };
 
-  export { Classifier as Classifier };
-
   export {
     Batches as Batches,
     type BatchCreateResponse as BatchCreateResponse,
@@ -1352,6 +1353,10 @@ export declare namespace LlamaCloud {
     type V2ProjectListParams as V2ProjectListParams,
     type V2ProjectGetParams as V2ProjectGetParams,
   };
+
+  export { Organizations as Organizations };
+
+  export { Roles as Roles, type RoleDefinition as RoleDefinition, type RoleListResponse as RoleListResponse };
 
   export {
     DataSinks as DataSinks,

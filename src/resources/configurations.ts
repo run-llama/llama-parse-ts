@@ -65,6 +65,9 @@ export class Configurations extends APIResource {
 
   /**
    * Delete a product configuration.
+   *
+   * Returns 409 and deletes nothing while the configuration is in use; the response
+   * lists what uses it.
    */
   delete(
     configID: string,
@@ -97,6 +100,17 @@ export interface ClassifyV2Parameters {
   rules: Array<ClassifyV2Parameters.Rule>;
 
   /**
+   * Whether the result type may be null. 'include' (default) allows it; 'forbid'
+   * requires a rule type.
+   */
+  allow_no_match?: 'forbid' | 'include' | null;
+
+  /**
+   * Disable reuse and storage of Classify results
+   */
+  disable_cache?: boolean;
+
+  /**
    * Classify execution mode
    */
   mode?: 'FAST';
@@ -105,6 +119,12 @@ export interface ClassifyV2Parameters {
    * Parsing configuration for classify jobs.
    */
   parsing_configuration?: ClassifyV2Parameters.ParsingConfiguration | null;
+
+  /**
+   * Classify version to run, such as '1.0.1'. Omit or use 'latest' for the newest
+   * release.
+   */
+  version?: string | null;
 }
 
 export namespace ClassifyV2Parameters {
@@ -189,8 +209,9 @@ export namespace ConfigurationCreate {
     flatten_hierarchical_tables?: boolean;
 
     /**
-     * Deprecated: controlled by `tier`. Whether to generate additional metadata
-     * (title, description) for each extracted region. Honored only on `agentic`.
+     * @deprecated Deprecated: controlled by `tier`. Whether to generate additional
+     * metadata (title, description) for each extracted region. Honored only on
+     * `agentic`.
      */
     generate_additional_metadata?: boolean;
 
@@ -206,7 +227,7 @@ export namespace ConfigurationCreate {
     sheet_names?: Array<string> | null;
 
     /**
-     * Deprecated: controlled by `tier`. Optional specialization mode for
+     * @deprecated Deprecated: controlled by `tier`. Optional specialization mode for
      * domain-specific extraction. Supported values: 'financial-standard',
      * 'financial-enhanced', 'financial-precise'. Default None uses the general-purpose
      * pipeline. Honored only on `agentic`.
@@ -214,8 +235,9 @@ export namespace ConfigurationCreate {
     specialization?: string | null;
 
     /**
-     * Deprecated: controlled by `tier`. Influences how likely similar-looking regions
-     * are merged into a single table. Honored only on `agentic`.
+     * @deprecated Deprecated: controlled by `tier`. Influences how likely
+     * similar-looking regions are merged into a single table. Honored only on
+     * `agentic`.
      */
     table_merge_sensitivity?: 'strong' | 'weak';
 
@@ -226,8 +248,8 @@ export namespace ConfigurationCreate {
     tier?: 'agentic' | 'cost_effective';
 
     /**
-     * Deprecated: controlled by `tier`. Enables experimental processing. Honored only
-     * on `agentic`.
+     * @deprecated Deprecated: controlled by `tier`. Enables experimental processing.
+     * Honored only on `agentic`.
      */
     use_experimental_processing?: boolean;
   }
@@ -302,8 +324,9 @@ export namespace ConfigurationResponse {
     flatten_hierarchical_tables?: boolean;
 
     /**
-     * Deprecated: controlled by `tier`. Whether to generate additional metadata
-     * (title, description) for each extracted region. Honored only on `agentic`.
+     * @deprecated Deprecated: controlled by `tier`. Whether to generate additional
+     * metadata (title, description) for each extracted region. Honored only on
+     * `agentic`.
      */
     generate_additional_metadata?: boolean;
 
@@ -319,7 +342,7 @@ export namespace ConfigurationResponse {
     sheet_names?: Array<string> | null;
 
     /**
-     * Deprecated: controlled by `tier`. Optional specialization mode for
+     * @deprecated Deprecated: controlled by `tier`. Optional specialization mode for
      * domain-specific extraction. Supported values: 'financial-standard',
      * 'financial-enhanced', 'financial-precise'. Default None uses the general-purpose
      * pipeline. Honored only on `agentic`.
@@ -327,8 +350,9 @@ export namespace ConfigurationResponse {
     specialization?: string | null;
 
     /**
-     * Deprecated: controlled by `tier`. Influences how likely similar-looking regions
-     * are merged into a single table. Honored only on `agentic`.
+     * @deprecated Deprecated: controlled by `tier`. Influences how likely
+     * similar-looking regions are merged into a single table. Honored only on
+     * `agentic`.
      */
     table_merge_sensitivity?: 'strong' | 'weak';
 
@@ -339,8 +363,8 @@ export namespace ConfigurationResponse {
     tier?: 'agentic' | 'cost_effective';
 
     /**
-     * Deprecated: controlled by `tier`. Enables experimental processing. Honored only
-     * on `agentic`.
+     * @deprecated Deprecated: controlled by `tier`. Enables experimental processing.
+     * Honored only on `agentic`.
      */
     use_experimental_processing?: boolean;
   }
@@ -370,14 +394,15 @@ export interface ExtractV2Parameters {
   advanced_citations?: boolean;
 
   /**
-   * Include citations in results. Returned under `extract_metadata` (auto-included
-   * when set). Text-level on `turbo` (no bounding boxes).
+   * Include citations in results. Returned under `extract_metadata` when you read
+   * the job with `expand=extract_metadata`. Text-level on `turbo` (no bounding
+   * boxes).
    */
   cite_sources?: boolean;
 
   /**
-   * Include confidence scores in results. Returned under `extract_metadata`
-   * (auto-included when set).
+   * Include confidence scores in results. Returned under `extract_metadata` when you
+   * read the job with `expand=extract_metadata`.
    */
   confidence_scores?: boolean;
 
@@ -394,12 +419,16 @@ export interface ExtractV2Parameters {
   effort?: 'max' | null;
 
   /**
-   * Deprecated. Applies only to Agentic and Cost Effective versions 2.0 or earlier.
-   * Granularity of extraction: per_doc returns one object per document, per_page
-   * returns one object per page, per_table_row returns one object per table row.
-   * Agentic Plus supports per_doc only.
+   * @deprecated Deprecated. Define repeating items as an array in data_schema
+   * instead of using per_page or per_table_row.
    */
   extraction_target?: 'per_doc' | 'per_page' | 'per_table_row';
+
+  /**
+   * The most Extract credits a Max effort job may bill per page, page price
+   * included. Requires effort 'max' on agentic_plus.
+   */
+  max_credits_per_page?: number | null;
 
   /**
    * Maximum number of pages to process. Omit for no limit.
@@ -447,7 +476,7 @@ export interface ExtractV2Parameters {
 
   /**
    * Extract tier: cost_effective (5 credits/page), agentic (15 credits/page),
-   * agentic_plus (50 credits/page), or turbo (35 credits/page)
+   * agentic_plus (50 credits/page), or turbo (10 credits/page)
    */
   tier?: 'agentic' | 'agentic_plus' | 'cost_effective' | 'turbo';
 
@@ -486,13 +515,13 @@ export interface ParseV2Parameters {
    * Current `latest` by tier:
    *
    * - `fast`: `2026-11-30`
-   * - `cost_effective`: `2026-12-01`
-   * - `agentic`: `2026-12-01`
-   * - `agentic_plus`: `2026-11-30`
+   * - `cost_effective`: `2026-12-15`
+   * - `agentic`: `2026-12-15`
+   * - `agentic_plus`: `2026-12-14`
    *
    * Full list: `GET /api/v2/parse/versions`.
    */
-  version: 'latest' | '2026-12-01' | '2026-11-30' | (string & {});
+  version: 'latest' | '2026-12-15' | '2026-12-14' | '2026-11-30' | (string & {});
 
   /**
    * Options for AI-powered parsing tiers (cost_effective, agentic, agentic_plus).
@@ -525,10 +554,9 @@ export interface ParseV2Parameters {
    *
    * Fast tier uses deterministic algorithms for text extraction without AI
    * enhancement. It's the fastest and most cost-effective option, best suited for
-   * simple documents with standard layouts. Currently has no configurable options
-   * but reserved for future expansion.
+   * simple documents with standard layouts.
    */
-  fast_options?: unknown | null;
+  fast_options?: ParseV2Parameters.FastOptions | null;
 
   /**
    * Format-specific options (HTML, PDF, spreadsheet, presentation). Applied based on
@@ -615,6 +643,21 @@ export namespace ParseV2Parameters {
   }
 
   /**
+   * Options for fast tier parsing (rule-based, no AI).
+   *
+   * Fast tier uses deterministic algorithms for text extraction without AI
+   * enhancement. It's the fastest and most cost-effective option, best suited for
+   * simple documents with standard layouts.
+   */
+  export interface FastOptions {
+    /**
+     * Keep curly quotes, dashes and minus signs from the PDF text layer instead of
+     * ASCII forms.
+     */
+    preserve_typographic_punctuation?: boolean;
+  }
+
+  /**
    * Format-specific options (HTML, PDF, spreadsheet, presentation). Applied based on
    * detected input file type
    */
@@ -680,6 +723,12 @@ export namespace ParseV2Parameters {
        * look like clean scans are left untouched
        */
       camera_photo_correction?: boolean | null;
+
+      /**
+       * Flatten curled, tilted or small photo and scan pages before parsing
+       * (`cost_effective` and `agentic` only)
+       */
+      page_dewarp?: boolean | null;
     }
 
     /**
@@ -713,6 +762,15 @@ export namespace ParseV2Parameters {
        * spreadsheets contain several data regions separated by blank rows/columns
        */
       detect_sub_tables_in_sheets?: boolean | null;
+
+      /**
+       * Keep cell styling from .xlsx, .xlsm and .xls sheets. Bold, italic, strikethrough
+       * and underline are marked in table cells: &lt;b&gt;, &lt;i&gt;, &lt;s&gt;,
+       * &lt;u&gt; in HTML tables, which also carry text and background colors as the
+       * cell's style, and \*_, _, ~~, &lt;u&gt; in Markdown tables. Every styled cell is
+       * also listed on table items as cell_styles
+       */
+      extract_cell_styles?: boolean | null;
 
       /**
        * Compute formula results instead of extracting formula text. Use when you need
@@ -840,8 +898,20 @@ export namespace ParseV2Parameters {
       annotate_revisions?: boolean | null;
 
       /**
-       * Embed images directly in markdown as base64 data URIs instead of extracting them
-       * as separate files. Useful for self-contained markdown output
+       * Show each chart as a Markdown image of its `layout` crop, with its description
+       * as alt text
+       */
+      charts_as_images?: boolean | null;
+
+      /**
+       * Show transcribed diagrams as Markdown images with their descriptions as alt text
+       */
+      diagrams_as_images?: boolean | null;
+
+      /**
+       * Include Markdown image tags that reference the saved image files. The files are
+       * saved as `layout` images; get their download URLs with
+       * `expand=images_content_metadata`
        */
       inline_images?: boolean | null;
 
@@ -876,7 +946,9 @@ export namespace ParseV2Parameters {
         /**
          * Output tables as markdown pipe tables instead of HTML &lt;table&gt; tags.
          * Markdown tables are simpler but cannot represent complex structures like merged
-         * cells
+         * cells. On the `fast` tier and for uploaded Markdown files, tables can be pipe
+         * tables even when this is `false` or unset. Ignored when `tables_as_spreadsheet`
+         * is enabled
          */
         output_tables_as_markdown?: boolean | null;
       }
@@ -1001,13 +1073,13 @@ export namespace ParseV2Parameters {
     export interface Timeouts {
       /**
        * Base timeout for the job in seconds (max 7200 = 2 hours). This is the minimum
-       * time allowed regardless of document size
+       * time allowed regardless of document size. A value below 120 is treated as 120
        */
       base_in_seconds?: number | null;
 
       /**
        * Additional timeout per page in seconds (max 300 = 5 minutes). Total timeout =
-       * base + (this value × page count)
+       * base + (this value × page count). Applies only when base_in_seconds is set
        */
       extra_time_per_page_in_seconds?: number | null;
     }
@@ -1363,13 +1435,13 @@ export namespace ParseV2Parameters {
          * Current `latest` by tier:
          *
          * - `fast`: `2026-11-30`
-         * - `cost_effective`: `2026-12-01`
-         * - `agentic`: `2026-12-01`
-         * - `agentic_plus`: `2026-11-30`
+         * - `cost_effective`: `2026-12-15`
+         * - `agentic`: `2026-12-15`
+         * - `agentic_plus`: `2026-12-14`
          *
          * Full list: `GET /api/v2/parse/versions`.
          */
-        version?: 'latest' | '2026-12-01' | '2026-11-30' | (string & {}) | null;
+        version?: 'latest' | '2026-12-15' | '2026-12-14' | '2026-11-30' | (string & {}) | null;
       }
 
       export namespace ParsingConf {
@@ -1563,6 +1635,11 @@ export interface SplitV1Parameters {
   product_type: 'split_v1';
 
   /**
+   * Disable reuse and storage of Split results.
+   */
+  disable_cache?: boolean;
+
+  /**
    * Saved parse configuration ID to control how the document is parsed before
    * splitting. Takes precedence over parse_tier. Configurations that restrict pages
    * (`target_pages` or `max_pages` on the parse configuration) are rejected: split
@@ -1694,8 +1771,9 @@ export namespace ConfigurationCreateParams {
     flatten_hierarchical_tables?: boolean;
 
     /**
-     * Deprecated: controlled by `tier`. Whether to generate additional metadata
-     * (title, description) for each extracted region. Honored only on `agentic`.
+     * @deprecated Deprecated: controlled by `tier`. Whether to generate additional
+     * metadata (title, description) for each extracted region. Honored only on
+     * `agentic`.
      */
     generate_additional_metadata?: boolean;
 
@@ -1711,7 +1789,7 @@ export namespace ConfigurationCreateParams {
     sheet_names?: Array<string> | null;
 
     /**
-     * Deprecated: controlled by `tier`. Optional specialization mode for
+     * @deprecated Deprecated: controlled by `tier`. Optional specialization mode for
      * domain-specific extraction. Supported values: 'financial-standard',
      * 'financial-enhanced', 'financial-precise'. Default None uses the general-purpose
      * pipeline. Honored only on `agentic`.
@@ -1719,8 +1797,9 @@ export namespace ConfigurationCreateParams {
     specialization?: string | null;
 
     /**
-     * Deprecated: controlled by `tier`. Influences how likely similar-looking regions
-     * are merged into a single table. Honored only on `agentic`.
+     * @deprecated Deprecated: controlled by `tier`. Influences how likely
+     * similar-looking regions are merged into a single table. Honored only on
+     * `agentic`.
      */
     table_merge_sensitivity?: 'strong' | 'weak';
 
@@ -1731,8 +1810,8 @@ export namespace ConfigurationCreateParams {
     tier?: 'agentic' | 'cost_effective';
 
     /**
-     * Deprecated: controlled by `tier`. Enables experimental processing. Honored only
-     * on `agentic`.
+     * @deprecated Deprecated: controlled by `tier`. Enables experimental processing.
+     * Honored only on `agentic`.
      */
     use_experimental_processing?: boolean;
   }
@@ -1819,8 +1898,9 @@ export namespace ConfigurationUpdateParams {
     flatten_hierarchical_tables?: boolean;
 
     /**
-     * Deprecated: controlled by `tier`. Whether to generate additional metadata
-     * (title, description) for each extracted region. Honored only on `agentic`.
+     * @deprecated Deprecated: controlled by `tier`. Whether to generate additional
+     * metadata (title, description) for each extracted region. Honored only on
+     * `agentic`.
      */
     generate_additional_metadata?: boolean;
 
@@ -1836,7 +1916,7 @@ export namespace ConfigurationUpdateParams {
     sheet_names?: Array<string> | null;
 
     /**
-     * Deprecated: controlled by `tier`. Optional specialization mode for
+     * @deprecated Deprecated: controlled by `tier`. Optional specialization mode for
      * domain-specific extraction. Supported values: 'financial-standard',
      * 'financial-enhanced', 'financial-precise'. Default None uses the general-purpose
      * pipeline. Honored only on `agentic`.
@@ -1844,8 +1924,9 @@ export namespace ConfigurationUpdateParams {
     specialization?: string | null;
 
     /**
-     * Deprecated: controlled by `tier`. Influences how likely similar-looking regions
-     * are merged into a single table. Honored only on `agentic`.
+     * @deprecated Deprecated: controlled by `tier`. Influences how likely
+     * similar-looking regions are merged into a single table. Honored only on
+     * `agentic`.
      */
     table_merge_sensitivity?: 'strong' | 'weak';
 
@@ -1856,8 +1937,8 @@ export namespace ConfigurationUpdateParams {
     tier?: 'agentic' | 'cost_effective';
 
     /**
-     * Deprecated: controlled by `tier`. Enables experimental processing. Honored only
-     * on `agentic`.
+     * @deprecated Deprecated: controlled by `tier`. Enables experimental processing.
+     * Honored only on `agentic`.
      */
     use_experimental_processing?: boolean;
   }
